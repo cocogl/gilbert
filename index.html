@@ -1149,9 +1149,28 @@
         spawnStreetCar();
       }
 
+      // 보행 신호 파란불·노란불 → 차량 정지 / 빨간불 → 차량 통과
+      const carsMustStop = trafficPhase === 'blue' || trafficPhase === 'yellow';
+      const STOP = 5.5; // 횡단보도 직전 정지선 (|x|)
+
       for (let i = streetCars.length - 1; i >= 0; i--) {
         const car = streetCars[i];
-        car.mesh.position.x += car.dir * car.speed * dt;
+        let move = car.dir * car.speed * dt;
+        const x = car.mesh.position.x;
+
+        if (carsMustStop) {
+          if (car.dir > 0 && x < -4.2) {
+            // 서→동: 아직 횡단보도 전이면 정지선에서 멈춤
+            if (x >= -STOP) move = 0;
+            else if (x + move > -STOP) move = -STOP - x;
+          } else if (car.dir < 0 && x > 4.2) {
+            // 동→서
+            if (x <= STOP) move = 0;
+            else if (x + move < STOP) move = STOP - x;
+          }
+        }
+
+        car.mesh.position.x += move;
 
         if (carHitsPlayer(car)) {
           handleStreetCarHit(car, now);
