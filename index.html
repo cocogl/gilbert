@@ -3,484 +3,2403 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>이동약자 위험도 체크 앱</title>
+  <title>길벗 — 전동휠체어 지하철 플랫폼 시뮬레이터</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Pretendard:wght@400;500;600;700&display=swap');
+
     :root {
-      --bg: #0f172a;
-      --panel: #111827;
-      --panel-2: #1f2937;
-      --text: #e5e7eb;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --safe: #22c55e;
-      --line: rgba(148, 163, 184, 0.2);
-      --shadow: 0 18px 40px rgba(0,0,0,0.35);
+      --bg-deep: #0b1220;
+      --panel: rgba(12, 20, 36, 0.82);
+      --panel-border: rgba(148, 175, 210, 0.22);
+      --accent: #3ecf8e;
+      --accent-dim: #2a9f6b;
+      --warn: #ff5a5a;
+      --text: #e8eef7;
+      --muted: #93a4bd;
+      --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #1e293b, #0f172a 55%);
-      color: var(--text);
-      font-family: Arial, Helvetica, sans-serif;
-    }
-
-    .app {
-      width: min(1200px, 96vw);
-      margin: 18px auto;
-      display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 16px;
-    }
-
-    .card {
-      background: rgba(17, 24, 39, 0.92);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      box-shadow: var(--shadow);
-      overflow: hidden;
-    }
-
-    .sidebar {
-      padding: 18px;
-    }
-
-    h1 {
-      margin: 0 0 8px;
-      font-size: 1.35rem;
-    }
-
-    .sub {
-      margin: 0 0 18px;
-      color: var(--muted);
-      line-height: 1.5;
-      font-size: 0.95rem;
-    }
-
-    .section {
-      border-top: 1px solid var(--line);
-      padding-top: 16px;
-      margin-top: 16px;
-    }
-
-    .label {
-      display: block;
-      font-size: 0.9rem;
-      margin-bottom: 8px;
-      color: #cbd5e1;
-    }
-
-    input[type="file"], select, button, textarea {
-      width: 100%;
-      border: none;
-      outline: none;
-      border-radius: 14px;
-      font-size: 0.95rem;
-    }
-
-    input[type="file"], select, textarea {
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 12px 14px;
-      border: 1px solid rgba(148,163,184,0.15);
-    }
-
-    textarea {
-      min-height: 110px;
-      resize: vertical;
-      line-height: 1.5;
-    }
-
-    button {
-      cursor: pointer;
-      padding: 13px 14px;
-      font-weight: 700;
-      transition: transform .15s ease, filter .15s ease, background .15s ease;
-    }
-
-    button:hover { transform: translateY(-1px); filter: brightness(1.05); }
-
-    .primary { background: var(--accent); color: #00111a; }
-    .ghost { background: #334155; color: white; }
-
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .status {
-      display: grid;
-      gap: 10px;
-    }
-
-    .pill {
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: rgba(148,163,184,0.1);
-      border: 1px solid rgba(148,163,184,0.15);
-      line-height: 1.45;
-      font-size: 0.95rem;
-    }
-
-    .pill strong { color: white; }
-
-    .risk-high { border-left: 5px solid var(--danger); }
-    .risk-mid { border-left: 5px solid var(--warning); }
-    .risk-low { border-left: 5px solid var(--safe); }
-
-    .main {
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      min-height: calc(100vh - 36px);
-    }
-
-    .topbar {
-      padding: 16px 18px;
-      border-bottom: 1px solid var(--line);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .topbar .hint {
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .workspace {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      min-height: 0;
-    }
-
-    .viewer {
-      min-height: 640px;
-      background: #0b1020;
-      border-right: 1px solid var(--line);
-      padding: 16px;
-    }
-
-    .imageFrame {
+    html, body {
       width: 100%;
       height: 100%;
-      min-height: 608px;
-      border-radius: 18px;
-      border: 1px solid rgba(148,163,184,0.18);
-      background: rgba(255,255,255,0.03);
       overflow: hidden;
+      background: var(--bg-deep);
+      font-family: 'Pretendard', 'Outfit', system-ui, sans-serif;
+      color: var(--text);
+      user-select: none;
+    }
+
+    #canvas-wrap { position: fixed; inset: 0; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    #hud {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 200px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .stat-value .unit {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    #speed-value { color: var(--accent); }
+    #score-value { color: #7eb6ff; transition: color 0.25s; }
+    #score-value.danger { color: var(--warn); }
+
+    .train-status { font-size: 22px !important; }
+    #train-status { color: var(--accent); }
+    #train-status.away { color: #f0c040; }
+    #train-status.moving { color: #7eb6ff; }
+
+    .train-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .score-bar {
+      margin-top: 8px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .score-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--warn), #7eb6ff, var(--accent));
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+
+    #brand {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 20;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    #brand h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    #brand h1 span { color: var(--accent); }
+
+    #brand p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    #controls-hint {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 20;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+      box-shadow: var(--shadow);
+    }
+
+    #controls-hint kbd {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: inherit;
+      font-size: 11px;
+      color: var(--text);
+      margin: 0 1px;
+    }
+
+    #warning-banner {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.92);
+      z-index: 30;
+      background: rgba(120, 10, 10, 0.88);
+      border: 1px solid rgba(255, 90, 90, 0.6);
+      color: #fff;
+      padding: 16px 28px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      box-shadow: 0 0 40px rgba(255, 40, 40, 0.35);
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    #warning-banner.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    #danger-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: rgba(220, 20, 20, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.08s;
+    }
+
+    #danger-flash.active { opacity: 1; }
+
+    #game-over {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(5, 8, 16, 0.78);
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s;
     }
 
-    #preview {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-      display: none;
+    #game-over.visible {
+      opacity: 1;
+      pointer-events: auto;
     }
 
-    .placeholder {
+    #success-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(5, 18, 14, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s;
+    }
+
+    #success-screen.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .go-panel {
       text-align: center;
-      color: var(--muted);
-      line-height: 1.6;
-      padding: 24px;
+      padding: 40px 48px;
+      background: var(--panel);
+      border: 1px solid rgba(255, 90, 90, 0.4);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      max-width: 420px;
     }
 
-    .placeholder strong {
-      display: block;
-      color: #e2e8f0;
-      font-size: 1.2rem;
+    .go-panel.success {
+      border-color: rgba(62, 207, 142, 0.5);
+    }
+
+    .go-panel h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 28px;
+      color: var(--warn);
+      margin-bottom: 12px;
+    }
+
+    .go-panel.success h2 { color: var(--accent); }
+
+    .go-panel p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .go-panel button {
+      background: var(--accent);
+      color: #062015;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 28px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .go-panel button:hover {
+      background: #54e0a0;
+      transform: translateY(-1px);
+    }
+
+    #start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background:
+        radial-gradient(ellipse at 30% 20%, rgba(62, 207, 142, 0.12), transparent 50%),
+        radial-gradient(ellipse at 70% 80%, rgba(80, 140, 220, 0.1), transparent 45%),
+        linear-gradient(160deg, #0a101c 0%, #121c30 50%, #0b1220 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.5s, visibility 0.5s;
+    }
+
+    #start-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .start-panel {
+      text-align: center;
+      max-width: 520px;
+      padding: 32px;
+    }
+
+    .start-panel .logo {
+      font-family: 'Outfit', sans-serif;
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
       margin-bottom: 8px;
     }
 
-    .panel {
-      padding: 16px;
-      display: grid;
-      gap: 12px;
-      align-content: start;
-    }
+    .start-panel .logo span { color: var(--accent); }
 
-    .metric {
-      background: rgba(148,163,184,0.08);
-      border: 1px solid rgba(148,163,184,0.15);
-      border-radius: 16px;
-      padding: 14px;
-    }
-
-    .metric .title {
+    .start-panel .subtitle {
+      font-size: 16px;
       color: var(--muted);
-      font-size: 0.85rem;
-      margin-bottom: 6px;
-    }
-
-    .metric .value {
-      font-size: 1.25rem;
-      font-weight: 800;
-    }
-
-    .riskBig {
-      font-size: 4rem;
-      font-weight: 900;
-      margin: 4px 0 8px;
-      line-height: 1;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      background: rgba(56,189,248,0.12);
-      color: #7dd3fc;
-      border: 1px solid rgba(56,189,248,0.25);
-      white-space: nowrap;
-    }
-
-    .footerNote {
-      padding: 12px 18px 16px;
-      color: var(--muted);
-      font-size: 0.86rem;
+      margin-bottom: 28px;
       line-height: 1.5;
-      border-top: 1px solid var(--line);
     }
 
-    @media (max-width: 1100px) {
-      .app { grid-template-columns: 1fr; }
-      .workspace { grid-template-columns: 1fr; }
-      .viewer { min-height: 420px; border-right: none; }
-      .imageFrame { min-height: 380px; }
+    .mission-list {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 28px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .mission-list strong { color: var(--text); }
+
+    .start-panel button {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+      color: #062015;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 40px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 8px 28px rgba(62, 207, 142, 0.3);
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+
+    .start-panel button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 36px rgba(62, 207, 142, 0.4);
+    }
+
+    #train-card.hidden-phase { display: none; }
+
+    #transition-fade {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: #0a101c;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+    }
+
+    #transition-fade.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @media (max-width: 600px) {
+      #brand, #hud { top: 12px; }
+      #brand { left: 12px; padding: 10px 12px; }
+      #brand h1 { font-size: 15px; }
+      #hud { right: 12px; min-width: 150px; }
+      .stat-value { font-size: 22px; }
+      #controls-hint { display: none; }
+      .start-panel .logo { font-size: 32px; }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <aside class="card sidebar">
-      <h1>이동약자 위험도 체크 앱</h1>
-      <p class="sub">
-        전동휠체어 사용자 <strong>홍면봉(57세, 무직)</strong> 기준으로
-        지하철 이미지를 분석해 위험도만 보여줍니다.
-      </p>
+  <div id="canvas-wrap"></div>
 
-      <div class="section">
-        <label class="label">1. 지하철 이미지 업로드</label>
-        <input id="imageInput" type="file" accept="image/*" />
-      </div>
-
-      <div class="section">
-        <label class="label">2. 분석 관점 선택</label>
-        <select id="modeSelect">
-          <option value="default">기본 위험도 분석</option>
-          <option value="wheelchair">전동휠체어 접근성 우선</option>
-          <option value="elderly">고령 이동 편의 우선</option>
-        </select>
-      </div>
-
-      <div class="section">
-        <label class="label">3. 상황 메모</label>
-        <textarea id="memo" placeholder="예: 계단이 많고 우회 동선이 멀어 보임"></textarea>
-      </div>
-
-      <div class="section">
-        <div class="btn-row">
-          <button class="primary" id="analyzeBtn">위험도 분석</button>
-          <button class="ghost" id="resetBtn">초기화</button>
-        </div>
-      </div>
-
-      <div class="section status">
-        <div id="riskBox" class="pill risk-mid">
-          <strong>위험도:</strong> 확인 전
-        </div>
-        <div id="emotionBox" class="pill">
-          <strong>심리 상태:</strong> 불안, 짜증
-        </div>
-        <div id="routeBox" class="pill">
-          <strong>판단:</strong> 이미지를 업로드한 뒤 분석 버튼을 눌러주세요.
-        </div>
-      </div>
-    </aside>
-
-    <main class="card main">
-      <div class="topbar">
-        <div>
-          <strong>이미지 미리보기 + 위험도 결과</strong>
-          <div class="hint">업로드한 사진을 보여주고, 분석 후 위험도만 표시합니다.</div>
-        </div>
-        <span class="badge">Photo Preview</span>
-      </div>
-
-      <div class="workspace">
-        <div class="viewer">
-          <div class="imageFrame">
-            <img id="preview" alt="업로드된 이미지 미리보기" />
-            <div id="placeholder" class="placeholder">
-              <strong>이미지가 아직 없습니다</strong>
-              지하철 사진을 업로드하면<br />
-              이 영역에 사진이 표시됩니다.
-            </div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="metric">
-            <div class="title">분석 결과</div>
-            <div class="riskBig" id="resultRisk">-</div>
-            <div class="value" id="resultLabel">이미지 대기 중</div>
-            <div style="margin-top:8px; color: var(--muted); line-height:1.5" id="resultDesc">
-              사진을 업로드한 뒤 위험도 분석을 실행하세요.
-            </div>
-          </div>
-
-          <div class="metric">
-            <div class="title">기준</div>
-            <div style="color: var(--muted); line-height:1.5">
-              계단, 높은 단차, 엘리베이터 유무, 경사로 가능성 같은 요소를 바탕으로 요약합니다.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="footerNote">
-        업로드된 사진은 화면에 바로 보이고, 분석 버튼을 눌렀을 때 위험도 결과만 바뀝니다.
-      </div>
-    </main>
+  <div id="brand">
+    <h1>길<span>벗</span></h1>
+    <p>전동휠체어 이동 장벽 체험</p>
   </div>
 
-  <script>
-    const imageInput = document.getElementById('imageInput');
-    const analyzeBtn = document.getElementById('analyzeBtn');
-    const resetBtn = document.getElementById('resetBtn');
-    const modeSelect = document.getElementById('modeSelect');
-    const memo = document.getElementById('memo');
+  <div id="hud">
+    <div class="stat-card">
+      <div class="stat-label">현재 속도</div>
+      <div class="stat-value"><span id="speed-value">0.0</span><span class="unit">km/h</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">안전 점수</div>
+      <div class="stat-value"><span id="score-value">100</span><span class="unit">/100</span></div>
+      <div class="score-bar"><div class="score-fill" id="score-fill"></div></div>
+    </div>
+    <div class="stat-card" id="train-card">
+      <div class="stat-label">열차 상태</div>
+      <div class="stat-value train-status"><span id="train-status">도착</span></div>
+      <div class="train-sub" id="train-sub">탑승 가능 · 곧 출발</div>
+    </div>
+  </div>
 
-    const preview = document.getElementById('preview');
-    const placeholder = document.getElementById('placeholder');
+  <div id="controls-hint">
+    <kbd>W</kbd> 전진 &nbsp;<kbd>S</kbd> 후진 &nbsp;<kbd>A</kbd> 좌측 &nbsp;<kbd>D</kbd> 우측<br />
+    마우스 이동으로 시점 조정 · 클릭 시 마우스 잠금
+  </div>
 
-    const riskBox = document.getElementById('riskBox');
-    const emotionBox = document.getElementById('emotionBox');
-    const routeBox = document.getElementById('routeBox');
+  <div id="warning-banner"></div>
+  <div id="danger-flash"></div>
 
-    const resultRisk = document.getElementById('resultRisk');
-    const resultLabel = document.getElementById('resultLabel');
-    const resultDesc = document.getElementById('resultDesc');
+  <div id="game-over">
+    <div class="go-panel">
+      <h2 id="fail-title">실패! 전복되었습니다.</h2>
+      <p id="fail-desc">단차·계단·빈 선로에 무리하게 진입하면<br />전동휠체어가 전복될 수 있습니다.<br />공사 구간을 우회하고, 열차 정차 시에만 탑승하세요.</p>
+      <button type="button" id="restart-btn">다시 체험하기</button>
+    </div>
+  </div>
 
-    let hasImage = false;
+  <div id="success-screen">
+    <div class="go-panel success">
+      <h2>성공! 지하철에 탑승했습니다.</h2>
+      <p>열차가 정차해 있을 때<br />단차 없는 출입문으로 안전하게 올랐습니다.</p>
+      <button type="button" id="success-restart-btn">다시 체험하기</button>
+    </div>
+  </div>
 
-    imageInput.addEventListener('change', () => {
-      const file = imageInput.files[0];
-      if (!file) {
-        hasImage = false;
-        preview.style.display = 'none';
-        placeholder.style.display = 'block';
-        setDefaultResult();
+  <div id="transition-fade"></div>
+
+  <div id="start-screen">
+    <div class="start-panel">
+      <div class="logo">길<span>벗</span></div>
+      <p class="subtitle" id="start-subtitle">횡단보도를 건너 지하철역 엘리베이터까지<br />전동휠체어로 이동해 보세요.</p>
+      <div class="mission-list" id="start-mission">
+        <strong>1단계 · 지상</strong><br />
+        · 횡단보도를 안전하게 건너세요<br />
+        · 지하철역 입구의 엘리베이터에 탑승하세요<br />
+        · 엘리베이터를 타면 승강장 체험으로 이어집니다
+      </div>
+      <button type="button" id="start-btn">시뮬레이션 시작</button>
+    </div>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // ── Constants ──
+    const EYE_HEIGHT = 1.1;
+    const SPEED_KMH = 12;                 // cruise ~12 km/h
+    const CRUISE = SPEED_KMH / 3.6;
+    const SLOW_SPEED = 3 / 3.6;
+    const PLAYER_RADIUS = 0.45;
+    const SLOWDOWN_FACTOR = 0.22;
+    const SLOWDOWN_DURATION = 1.5;
+    const WALL_PENALTY = 8;
+    const NPC_PENALTY = 12;
+    const WARN_EXPAND = 1.8;
+    const MOUSE_SENS = 0.0022;
+    const PITCH_LIMIT = Math.PI / 2.2;
+    const TRAIN_DWELL = 9;       // seconds stopped (can board)
+    const TRAIN_AWAY = 8;        // seconds away
+    const TRAIN_MOVE_TIME = 2;   // arrive/depart anim → ~20s full cycle
+    const TRAIN_PARK_X = 0;
+    const TRAIN_EXIT_X = 38;   // 출발 방향 (+)
+    const TRAIN_ENTER_X = -38; // 진입 방향 (−)
+    const TRAIN_Z = -6.2;
+
+    // ── DOM ──
+    const wrap = document.getElementById('canvas-wrap');
+    const speedEl = document.getElementById('speed-value');
+    const scoreEl = document.getElementById('score-value');
+    const scoreFill = document.getElementById('score-fill');
+    const warnBanner = document.getElementById('warning-banner');
+    const dangerFlash = document.getElementById('danger-flash');
+    const gameOverEl = document.getElementById('game-over');
+    const successEl = document.getElementById('success-screen');
+    const startScreen = document.getElementById('start-screen');
+    const trainStatusEl = document.getElementById('train-status');
+    const trainSubEl = document.getElementById('train-sub');
+    const trainCard = document.getElementById('train-card');
+    const fadeEl = document.getElementById('transition-fade');
+    const startSubtitle = document.getElementById('start-subtitle');
+    const startMission = document.getElementById('start-mission');
+    const startBtn = document.getElementById('start-btn');
+
+    // ── State ──
+    let safetyScore = 100;
+    let gameOver = false;
+    let gameWon = false;
+    let started = false;
+    let stage = 'street'; // 'street' | 'platform'
+    let transitioning = false;
+    let streetElevatorUsed = false;
+    let slowdownUntil = 0;
+    let flashUntil = 0;
+    let flashPhase = 0;
+    let tipOverProgress = 0;
+    let tipping = false;
+    let tipOverReason = 'hazard'; // hazard | car
+    let tipKnockDir = new THREE.Vector3(1, 0, 0);
+    let tipStartPos = new THREE.Vector3();
+    let currentWarning = '';
+    let lastWallPenalty = 0;
+    let displaySpeed = 0;
+
+    const keys = { forward: false, back: false, left: false, right: false };
+    const clock = new THREE.Clock();
+    const colliders = [];
+    const hazards = [];
+    const npcs = [];
+    const detourArrows = [];
+
+    // Street spawn (south sidewalk) → crosswalk → station elevator
+    const STREET_SPAWN = { x: 0, z: 78, yaw: 0 }; // face -Z toward crosswalk
+    // Platform elevator exit (current start of platform section)
+    const PLATFORM_SPAWN = { x: -14.5, z: 9.2, yaw: -Math.PI / 2 };
+
+    const STREET_ELEV_ZONE = {
+      minX: -1.0, maxX: 1.0, minZ: 54.6, maxZ: 56.8
+    };
+
+    const player = {
+      position: new THREE.Vector3(STREET_SPAWN.x, 0, STREET_SPAWN.z),
+      yaw: STREET_SPAWN.yaw,
+      pitch: 0
+    };
+
+    const boardingZone = {
+      minX: -0.85,
+      maxX: 0.85,
+      minZ: -7.0,
+      maxZ: -4.7
+    };
+
+    let pointerLocked = false;
+
+    // Train runtime
+    let trainGroup = null;
+    let trainColliders = [];      // { mesh, colliderIndex }
+    let centerGapHazard = null;   // active when train away
+    let centerGapHazardIndex = -1;
+    let centerHoleMesh = null;
+    let boardingPlate = null;     // flush bridge shown only when train present
+    let trainState = 'dwelling';  // dwelling | departing | away | arriving
+    let trainStateTime = 0;
+    let trainPresent = true;
+
+    // Street traffic
+    const streetCars = [];
+    let trafficPhase = 'red';   // red | blue | yellow
+    let trafficTimer = 0;
+    let carSpawnTimer = 0;
+    const trafficLights = [];
+    const SIGNAL_DUR = { red: 6, blue: 8, yellow: 2.5 };
+    const CAR_SPAWN_INTERVAL = 3.2;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87a0b8);
+    scene.fog = new THREE.Fog(0x87a0b8, 25, 90);
+
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.08, 120);
+    camera.position.set(player.position.x, EYE_HEIGHT, player.position.z);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    wrap.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0xb0c4de, 0.55));
+    const sun = new THREE.DirectionalLight(0xfff5e6, 0.7);
+    sun.position.set(8, 20, 5);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 50;
+    sun.shadow.camera.left = -25;
+    sun.shadow.camera.right = 25;
+    sun.shadow.camera.top = 25;
+    sun.shadow.camera.bottom = -25;
+    scene.add(sun);
+
+    for (let i = -3; i <= 3; i++) {
+      const light = new THREE.PointLight(0xfff8ee, 0.55, 14, 2);
+      light.position.set(i * 5, 4.2, 2);
+      scene.add(light);
+    }
+
+    // ── Helpers ──
+    function makeMat(color, opts = {}) {
+      return new THREE.MeshStandardMaterial({
+        color,
+        roughness: opts.roughness ?? 0.75,
+        metalness: opts.metalness ?? 0.05,
+        emissive: opts.emissive ?? 0x000000,
+        emissiveIntensity: opts.emissiveIntensity ?? 0,
+        transparent: opts.transparent ?? false,
+        opacity: opts.opacity ?? 1
+      });
+    }
+
+    function addCollider(mesh, type = 'wall') {
+      mesh.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(mesh);
+      if (type === 'wall') {
+        box.min.x -= 0.05; box.max.x += 0.05;
+        box.min.z -= 0.05; box.max.z += 0.05;
+      }
+      colliders.push({ box, type, mesh });
+      return colliders.length - 1;
+    }
+
+    // ── Build world ──
+    function buildScene() {
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(50, 30),
+        makeMat(0x3a4252, { roughness: 0.9 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      // Safety strip / edge — leave opening at wheelchair boarding door
+      [[-13.5, 23], [13.5, 23]].forEach(([x, w]) => {
+        const strip = new THREE.Mesh(
+          new THREE.PlaneGeometry(w, 0.35),
+          makeMat(0xf0c040, { roughness: 0.6, emissive: 0xf0c040, emissiveIntensity: 0.15 })
+        );
+        strip.rotation.x = -Math.PI / 2;
+        strip.position.set(x, 0.01, -3.2);
+        scene.add(strip);
+
+        const edge = new THREE.Mesh(
+          new THREE.BoxGeometry(w, 0.04, 0.35),
+          makeMat(0xee4444, { roughness: 0.5 })
+        );
+        edge.position.set(x, 0.02, -3.6);
+        scene.add(edge);
+      });
+
+      // Flat green boarding entrance marker (no curb)
+      const doorMark = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.6, 0.9),
+        makeMat(0x3ecf8e, {
+          roughness: 0.5,
+          emissive: 0x3ecf8e,
+          emissiveIntensity: 0.25,
+          transparent: true,
+          opacity: 0.7
+        })
+      );
+      doorMark.rotation.x = -Math.PI / 2;
+      doorMark.position.set(0, 0.012, -3.5);
+      scene.add(doorMark);
+
+      const ceil = new THREE.Mesh(
+        new THREE.PlaneGeometry(50, 30),
+        makeMat(0x2a3344, { roughness: 0.95 })
+      );
+      ceil.rotation.x = Math.PI / 2;
+      ceil.position.set(0, 5, 0);
+      scene.add(ceil);
+
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(50, 5, 0.4), makeMat(0x2e3a4d));
+      backWall.position.set(0, 2.5, 12);
+      backWall.receiveShadow = true;
+      scene.add(backWall);
+      addCollider(backWall, 'wall');
+
+      [-24, 24].forEach((x) => {
+        const w = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5, 24), makeMat(0x2e3a4d));
+        w.position.set(x, 2.5, 0);
+        scene.add(w);
+        addCollider(w, 'wall');
+      });
+
+      const advert = new THREE.Mesh(
+        new THREE.PlaneGeometry(6, 2),
+        makeMat(0x1e6b9f, { roughness: 0.4, emissive: 0x0a3050, emissiveIntensity: 0.3 })
+      );
+      advert.position.set(-8, 2.2, 11.75);
+      scene.add(advert);
+
+      const advert2 = new THREE.Mesh(
+        new THREE.PlaneGeometry(6, 2),
+        makeMat(0xc45c26, { roughness: 0.4, emissive: 0x501808, emissiveIntensity: 0.25 })
+      );
+      advert2.position.set(8, 2.2, 11.75);
+      scene.add(advert2);
+
+      buildStreetScene();
+      buildElevator();
+      buildTrain();
+      buildGapHazard();
+      buildConstructionBlock();
+      buildStairs();
+      buildPillars();
+      buildBarrierWall();
+      buildDetourArrows();
+      spawnNPCs();
+      setCenterGapActive(!trainPresent);
+      setBoardingVisuals(trainPresent);
+      updateTrainHud();
+      applyStageVisuals('street');
+    }
+
+    function applyStageVisuals(next) {
+      stage = next;
+      if (stage === 'street') {
+        scene.background = new THREE.Color(0x87a0b8);
+        scene.fog = new THREE.Fog(0x87a0b8, 22, 85);
+        trainCard.classList.add('hidden-phase');
+      } else {
+        scene.background = new THREE.Color(0x1a2233);
+        scene.fog = new THREE.Fog(0x1a2233, 18, 55);
+        trainCard.classList.remove('hidden-phase');
+      }
+    }
+
+    function showStreetStartScreen() {
+      startSubtitle.innerHTML = '횡단보도를 건너 지하철역 엘리베이터까지<br />전동휠체어로 이동해 보세요.';
+      startMission.innerHTML =
+        '<strong>1단계 · 지상</strong><br />' +
+        '· 신호등(빨강·노랑·파랑)을 확인하고 횡단하세요<br />' +
+        '· 차량이 지나갈 때는 횡단보도에 들어가지 마세요<br />' +
+        '· 지하철역 엘리베이터에 탑승하면 승강장으로 이어집니다';
+      startBtn.textContent = '시뮬레이션 시작';
+      startScreen.classList.remove('hidden');
+    }
+
+    function showPlatformStartScreen() {
+      startSubtitle.innerHTML = '지하철 플랫폼에서 전동휠체어 사용자가<br />겪는 이동 장벽을 1인칭으로 체험합니다.';
+      startMission.innerHTML =
+        '<strong>2단계 · 승강장</strong><br />' +
+        '· 엘리베이터에서 나와 안내 경로를 따라 이동<br />' +
+        '· 공사·장애물 때문에 우회가 필요합니다<br />' +
+        '· 열차는 20초 주기로 오고 가며, 정차 중에만 탑승<br />' +
+        '· 출입문 단차는 없지만, 옆쪽 틈새·계단은 위험합니다';
+      startBtn.textContent = '승강장 체험 시작';
+      startScreen.classList.remove('hidden');
+    }
+
+    function buildStreetScene() {
+      // Ground / sidewalks + asphalt road
+      const sidewalkMat = makeMat(0x9aa3ad, { roughness: 0.92 });
+      const roadMat = makeMat(0x2c3038, { roughness: 0.95 });
+
+      const southWalk = new THREE.Mesh(new THREE.PlaneGeometry(28, 10), sidewalkMat);
+      southWalk.rotation.x = -Math.PI / 2;
+      southWalk.position.set(0, 0, 76);
+      southWalk.receiveShadow = true;
+      scene.add(southWalk);
+
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(28, 12), roadMat);
+      road.rotation.x = -Math.PI / 2;
+      road.position.set(0, 0, 66);
+      road.receiveShadow = true;
+      scene.add(road);
+
+      const northWalk = new THREE.Mesh(new THREE.PlaneGeometry(28, 10), sidewalkMat.clone());
+      northWalk.rotation.x = -Math.PI / 2;
+      northWalk.position.set(0, 0, 56);
+      northWalk.receiveShadow = true;
+      scene.add(northWalk);
+
+      // Crosswalk stripes (along road, spanning Z)
+      for (let i = -4; i <= 4; i++) {
+        const stripe = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.1, 9.5),
+          makeMat(0xf5f5f5, { roughness: 0.7 })
+        );
+        stripe.rotation.x = -Math.PI / 2;
+        stripe.position.set(i * 1.5, 0.02, 66);
+        scene.add(stripe);
+      }
+
+      // Curb / road edge blockers except crosswalk lane
+      [-9, 9].forEach((x) => {
+        addWallBox(8, 0.5, 0.4, x, 0.25, 71.5, makeMat(0x6a7380));
+        addWallBox(8, 0.5, 0.4, x, 0.25, 60.5, makeMat(0x6a7380));
+      });
+
+      // Side buildings
+      addWallBox(6, 8, 10, -12, 4, 76, makeMat(0xc4b8a8));
+      addWallBox(6, 8, 10, 12, 4, 76, makeMat(0xb0a898));
+      addWallBox(8, 9, 8, -11, 4.5, 56, makeMat(0xa8b4c0));
+      addWallBox(8, 9, 8, 11, 4.5, 56, makeMat(0x9aa8b4));
+
+      // Station entrance pavilion + street elevator
+      const station = new THREE.Group();
+      station.position.set(0, 0, 55.5);
+
+      const pavilion = new THREE.Mesh(
+        new THREE.BoxGeometry(7, 0.25, 5),
+        makeMat(0x2d6a4f, { metalness: 0.2 })
+      );
+      pavilion.position.y = 3.6;
+      station.add(pavilion);
+
+      [-3, 3].forEach((x) => {
+        const col = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.18, 0.2, 3.5, 10),
+          makeMat(0x888890, { metalness: 0.4 })
+        );
+        col.position.set(x, 1.75, 1.5);
+        station.add(col);
+      });
+
+      const wallMat = makeMat(0xd5dde6, { roughness: 0.55 });
+      const back = new THREE.Mesh(new THREE.BoxGeometry(6, 3.2, 0.25), wallMat);
+      back.position.set(0, 1.6, -1.8);
+      station.add(back);
+      const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.25, 3.2, 3.5), wallMat);
+      sideL.position.set(-2.9, 1.6, -0.2);
+      station.add(sideL);
+      const sideR = sideL.clone();
+      sideR.position.x = 2.9;
+      station.add(sideR);
+
+      // Elevator cabin (open toward +Z / road)
+      const elevFloor = new THREE.Mesh(
+        new THREE.BoxGeometry(2.3, 0.08, 2.3),
+        makeMat(0x5a6578)
+      );
+      elevFloor.position.set(0, 0.04, -0.4);
+      station.add(elevFloor);
+
+      [[-1.05, 0], [1.05, 0], [0, -1.05]].forEach(([x, z]) => {
+        const w = new THREE.Mesh(
+          new THREE.BoxGeometry(x === 0 ? 2.1 : 0.08, 2.6, z === 0 ? 2.1 : 0.08),
+          makeMat(0xc5ccd6, { metalness: 0.25, roughness: 0.4 })
+        );
+        w.position.set(x, 1.35, -0.4 + z);
+        station.add(w);
+      });
+
+      [-0.7, 0.7].forEach((x) => {
+        const door = new THREE.Mesh(
+          new THREE.BoxGeometry(0.7, 2.3, 0.06),
+          makeMat(0x8a96a8, { metalness: 0.45 })
+        );
+        door.position.set(x, 1.25, 0.75);
+        station.add(door);
+      });
+
+      const elevLight = new THREE.PointLight(0xfff2cc, 0.65, 5, 2);
+      elevLight.position.set(0, 2.6, -0.4);
+      station.add(elevLight);
+
+      const sign = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.2, 0.55),
+        makeMat(0x111111, { emissive: 0x3ecf8e, emissiveIntensity: 0.45 })
+      );
+      sign.position.set(0, 3.1, 0.9);
+      station.add(sign);
+
+      // Metro symbol plate
+      const metro = new THREE.Mesh(
+        new THREE.CircleGeometry(0.35, 20),
+        makeMat(0x3ecf8e, { emissive: 0x3ecf8e, emissiveIntensity: 0.35 })
+      );
+      metro.position.set(0, 2.4, 0.95);
+      station.add(metro);
+
+      scene.add(station);
+
+      // Station colliders (leave elevator front open)
+      addWallBox(6.2, 3.2, 0.3, 0, 1.6, 53.7, new THREE.MeshBasicMaterial({ visible: false }));
+      addWallBox(0.3, 3.2, 3.6, -2.9, 1.6, 55.3, new THREE.MeshBasicMaterial({ visible: false }));
+      addWallBox(0.3, 3.2, 3.6, 2.9, 1.6, 55.3, new THREE.MeshBasicMaterial({ visible: false }));
+      addWallBox(2.2, 3.0, 0.15, 0, 1.5, 54.0, new THREE.MeshBasicMaterial({ visible: false })); // elev back
+
+      // 횡단보도 신호등 — 건널목 안쪽(보행자)을 향하도록
+      // faceYaw: 0 = +Z(남쪽), PI = -Z(북쪽)
+      buildTrafficLight(-5.2, 72.2, Math.PI); // 남측 → 횡단보도 쪽
+      buildTrafficLight(5.2, 72.2, Math.PI);
+      buildTrafficLight(-5.2, 59.8, 0);       // 북측 → 횡단보도 쪽 (건너며 정면)
+      buildTrafficLight(5.2, 59.8, 0);
+      setTrafficPhase('red');
+
+      // 초기 지나가는 차량
+      spawnStreetCar(1);
+      spawnStreetCar(-1);
+      carSpawnTimer = 1.5;
+
+      // Green guide: sidewalk → crosswalk → elevator
+      const pathMat = makeMat(0x3ecf8e, {
+        roughness: 0.4,
+        emissive: 0x3ecf8e,
+        emissiveIntensity: 0.35,
+        transparent: true,
+        opacity: 0.5
+      });
+      function streetPath(w, d, x, z) {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), pathMat.clone());
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(x, 0.03, z);
+        scene.add(m);
+      }
+      streetPath(1.6, 5, 0, 76);
+      streetPath(1.6, 12, 0, 66);
+      streetPath(1.6, 4, 0, 58);
+
+      [
+        { x: 0, z: 75, rot: 0 },
+        { x: 0, z: 70, rot: 0 },
+        { x: 0, z: 66, rot: 0 },
+        { x: 0, z: 62, rot: 0 },
+        { x: 0, z: 58, rot: 0 }
+      ].forEach(({ x, z, rot }) => {
+        const arrow = createFloorArrow();
+        arrow.position.set(x, 0.04, z);
+        arrow.rotation.y = rot;
+        scene.add(arrow);
+        detourArrows.push(arrow);
+      });
+
+      // Outdoor light
+      const sun2 = new THREE.DirectionalLight(0xfff4dd, 0.55);
+      sun2.position.set(-5, 25, 90);
+      scene.add(sun2);
+      const ambStreet = new THREE.HemisphereLight(0xb8d4f0, 0x6a7058, 0.35);
+      scene.add(ambStreet);
+    }
+
+    function buildTrafficLight(x, z, faceYaw = 0) {
+      const group = new THREE.Group();
+      group.position.set(x, 0, z);
+      group.rotation.y = faceYaw;
+
+      const pole = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.1, 3.0, 8),
+        makeMat(0x3a3f48, { metalness: 0.35 })
+      );
+      pole.position.y = 1.5;
+      group.add(pole);
+
+      const housing = new THREE.Mesh(
+        new THREE.BoxGeometry(0.5, 1.45, 0.32),
+        makeMat(0x14161a, { roughness: 0.85 })
+      );
+      housing.position.y = 3.25;
+      group.add(housing);
+
+      const visor = new THREE.Mesh(
+        new THREE.BoxGeometry(0.58, 0.1, 0.38),
+        makeMat(0x0a0a0c)
+      );
+      visor.position.set(0, 4.0, 0.06);
+      group.add(visor);
+
+      const bulbDefs = [
+        { key: 'red', color: 0xcc2222, emissive: 0xff2222, y: 3.65 },
+        { key: 'yellow', color: 0xcc9900, emissive: 0xffcc00, y: 3.25 },
+        { key: 'blue', color: 0x2266cc, emissive: 0x3388ff, y: 2.85 }
+      ];
+
+      const bulbs = {};
+      bulbDefs.forEach(({ key, color, emissive, y }) => {
+        const mat = makeMat(color, {
+          emissive,
+          emissiveIntensity: 0.08,
+          roughness: 0.25,
+          metalness: 0.1
+        });
+        // 구형 전구 — 건너는 어느 각도에서도 색이 보임
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), mat);
+        bulb.position.set(0, y, 0.18);
+        group.add(bulb);
+
+        // 앞면 렌즈(더 또렷한 색)
+        const lensMat = makeMat(color, {
+          emissive,
+          emissiveIntensity: 0.15,
+          roughness: 0.2
+        });
+        lensMat.side = THREE.DoubleSide;
+        const lens = new THREE.Mesh(new THREE.CircleGeometry(0.14, 24), lensMat);
+        lens.position.set(0, y, 0.32);
+        group.add(lens);
+
+        bulbs[key] = { mesh: bulb, mat, lens, lensMat };
+      });
+
+      scene.add(group);
+      trafficLights.push({ bulbs });
+    }
+
+    function setBulbState(bulb, on, activeHex, dimHex = 0x1a1a1a) {
+      const intensity = on ? 1.35 : 0.05;
+      bulb.mat.emissiveIntensity = on ? 1.2 : 0.04;
+      bulb.mat.color.setHex(on ? activeHex : dimHex);
+      bulb.mat.emissive.setHex(on ? activeHex : dimHex);
+      if (bulb.lensMat) {
+        bulb.lensMat.emissiveIntensity = intensity;
+        bulb.lensMat.color.setHex(on ? activeHex : dimHex);
+        bulb.lensMat.emissive.setHex(on ? activeHex : dimHex);
+      }
+    }
+
+    function setTrafficPhase(phase) {
+      trafficPhase = phase;
+      trafficLights.forEach(({ bulbs }) => {
+        setBulbState(bulbs.red, phase === 'red', 0xff2222);
+        setBulbState(bulbs.yellow, phase === 'yellow', 0xffcc00);
+        setBulbState(bulbs.blue, phase === 'blue', 0x3388ff);
+      });
+    }
+
+    function updateTrafficSignal(dt) {
+      trafficTimer += dt;
+      const limit = SIGNAL_DUR[trafficPhase];
+      if (trafficTimer < limit) return;
+      trafficTimer = 0;
+      if (trafficPhase === 'red') setTrafficPhase('blue');
+      else if (trafficPhase === 'blue') setTrafficPhase('yellow');
+      else setTrafficPhase('red');
+    }
+
+    function createStreetCarMesh(color) {
+      const group = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(2.1, 0.85, 4.0),
+        makeMat(color, { metalness: 0.35, roughness: 0.45 })
+      );
+      body.position.y = 0.55;
+      body.castShadow = true;
+      group.add(body);
+
+      const cabin = new THREE.Mesh(
+        new THREE.BoxGeometry(1.7, 0.55, 2.0),
+        makeMat(0x88a0b8, { metalness: 0.4, roughness: 0.3, transparent: true, opacity: 0.75 })
+      );
+      cabin.position.set(0, 1.05, -0.2);
+      group.add(cabin);
+
+      const head = new THREE.Mesh(
+        new THREE.BoxGeometry(0.35, 0.2, 0.08),
+        makeMat(0xffffee, { emissive: 0xffffcc, emissiveIntensity: 0.4 })
+      );
+      head.position.set(0, 0.55, 2.05);
+      group.add(head);
+
+      [-0.75, 0.75].forEach((wx) => {
+        const wheel = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.28, 0.28, 0.22, 12),
+          makeMat(0x1a1a1a, { roughness: 0.9 })
+        );
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(wx, 0.28, 1.2);
+        group.add(wheel);
+        const wheel2 = wheel.clone();
+        wheel2.position.z = -1.2;
+        group.add(wheel2);
+      });
+
+      return group;
+    }
+
+    function spawnStreetCar(forcedDir = null) {
+      const dir = forcedDir ?? (Math.random() > 0.5 ? 1 : -1);
+      // 우측통행 (한국): 진행 방향의 오른쪽 차로
+      // +X(동) 진행 → 남측 차로(z 큼), -X(서) 진행 → 북측 차로(z 작음)
+      const laneZ = dir > 0 ? 68.2 : 63.8;
+      const colors = [0xc45c6a, 0x4a6fa5, 0x2d3436, 0xe8b923, 0x5a9e6f, 0xf5f5f5];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const mesh = createStreetCarMesh(color);
+      // 각 차로 입구에서만 출발 → 맞은편 차로와 정면 충돌하지 않음
+      mesh.position.set(dir > 0 ? -18 : 18, 0, laneZ);
+      mesh.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+      scene.add(mesh);
+
+      streetCars.push({
+        mesh,
+        dir,
+        speed: 7.5 + Math.random() * 4,
+        laneZ,
+        hitCooldown: 0,
+        halfW: 1.1,
+        halfD: 2.1
+      });
+    }
+
+    function clearStreetCars() {
+      streetCars.forEach((c) => scene.remove(c.mesh));
+      streetCars.length = 0;
+    }
+
+    function carHitsPlayer(car) {
+      const px = player.position.x;
+      const pz = player.position.z;
+      const cx = car.mesh.position.x;
+      const cz = car.mesh.position.z;
+      return (
+        Math.abs(px - cx) < car.halfW + PLAYER_RADIUS &&
+        Math.abs(pz - cz) < car.halfD + PLAYER_RADIUS
+      );
+    }
+
+    function handleStreetCarHit(car, now) {
+      if (tipping || gameOver || gameWon) return;
+      if (car.hitCooldown > now) return;
+      car.hitCooldown = now + 99;
+      tipKnockDir.set(car.dir, 0, (player.position.z - car.mesh.position.z) * 0.15).normalize();
+      if (tipKnockDir.lengthSq() < 0.01) tipKnockDir.set(car.dir, 0, 0);
+      triggerCarCrash();
+    }
+
+    function triggerCarCrash() {
+      if (tipping || gameOver || gameWon) return;
+      tipping = true;
+      tipOverReason = 'car';
+      tipOverProgress = 0;
+      tipStartPos.copy(player.position);
+      showWarning('실패! 차량에 치여 전복되었습니다.');
+      triggerFlash(1.4);
+      document.exitPointerLock?.();
+    }
+
+    function updateStreetCars(dt, now) {
+      carSpawnTimer += dt;
+      if (carSpawnTimer >= CAR_SPAWN_INTERVAL) {
+        carSpawnTimer = 0;
+        spawnStreetCar();
+      }
+
+      for (let i = streetCars.length - 1; i >= 0; i--) {
+        const car = streetCars[i];
+        car.mesh.position.x += car.dir * car.speed * dt;
+
+        if (carHitsPlayer(car)) {
+          handleStreetCarHit(car, now);
+        }
+
+        if (Math.abs(car.mesh.position.x) > 19) {
+          scene.remove(car.mesh);
+          streetCars.splice(i, 1);
+        }
+      }
+    }
+
+    function isOnCrosswalk() {
+      return Math.abs(player.position.x) < 4.5 && player.position.z > 62 && player.position.z < 70;
+    }
+
+    function getStreetSignalWarning() {
+      if (!isOnCrosswalk()) return null;
+      if (trafficPhase === 'red') return '신호가 빨간불입니다. 차량이 지나갑니다.';
+      if (trafficPhase === 'yellow') return '노란불입니다. 횡단을 마무리하세요.';
+      return null;
+    }
+
+    function addWallBox(w, h, d, x, y, z, mat) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat || makeMat(0x4a5568));
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+      addCollider(mesh, 'wall');
+      return mesh;
+    }
+
+    function buildElevator() {
+      const ex = -16.5;
+      const ez = 9.2;
+
+      // Shaft niche in back-left corner
+      addWallBox(0.3, 5, 4.5, ex - 1.6, 2.5, ez, makeMat(0x2e3a4d));
+      addWallBox(3.5, 5, 0.3, ex, 2.5, ez + 2.1, makeMat(0x2e3a4d));
+      addWallBox(3.5, 5, 0.3, ex, 2.5, ez - 2.1, makeMat(0x2e3a4d));
+
+      // Cabin
+      const cabin = new THREE.Group();
+      cabin.position.set(ex, 0, ez);
+
+      const floorMat = makeMat(0x5a6578, { roughness: 0.7 });
+      const cabinFloor = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, 2.4), floorMat);
+      cabinFloor.position.y = 0.04;
+      cabin.add(cabinFloor);
+
+      const wallMat = makeMat(0xc5ccd6, { metalness: 0.25, roughness: 0.45 });
+      [[0, 1.6, -1.15, 2.3, 3.2, 0.08], [0, 1.6, 1.15, 2.3, 3.2, 0.08], [-1.15, 1.6, 0, 0.08, 3.2, 2.2]].forEach((v) => {
+        const w = new THREE.Mesh(new THREE.BoxGeometry(v[3], v[4], v[5]), wallMat);
+        w.position.set(v[0], v[1], v[2]);
+        cabin.add(w);
+      });
+
+      // Open front (toward platform +X) — doors slid open
+      [-0.85, 0.85].forEach((dz) => {
+        const door = new THREE.Mesh(
+          new THREE.BoxGeometry(0.06, 2.4, 0.7),
+          makeMat(0x8a96a8, { metalness: 0.45, roughness: 0.35 })
+        );
+        door.position.set(1.15, 1.35, dz);
+        cabin.add(door);
+      });
+
+      const light = new THREE.PointLight(0xfff2cc, 0.7, 5, 2);
+      light.position.set(0, 2.8, 0);
+      cabin.add(light);
+
+      scene.add(cabin);
+
+      // Sign
+      const sign = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.1, 0.45),
+        makeMat(0x1a1a1a, { emissive: 0x3ecf8e, emissiveIntensity: 0.5 })
+      );
+      sign.position.set(ex + 1.35, 3.1, ez);
+      sign.rotation.y = Math.PI / 2;
+      scene.add(sign);
+
+      // Colliders for cabin walls (leave front open)
+      addWallBox(2.5, 3.2, 0.12, ex, 1.6, ez + 1.2, new THREE.MeshBasicMaterial({ visible: false }));
+      addWallBox(2.5, 3.2, 0.12, ex, 1.6, ez - 1.2, new THREE.MeshBasicMaterial({ visible: false }));
+      addWallBox(0.12, 3.2, 2.3, ex - 1.2, 1.6, ez, new THREE.MeshBasicMaterial({ visible: false }));
+    }
+
+    function buildConstructionBlock() {
+      // Blocks direct path from elevator / mid-platform to train door — force left detour
+      const orange = makeMat(0xe67e22, { roughness: 0.7 });
+      const gray = makeMat(0x555d6e);
+
+      // Center construction fence (blocks straight to door)
+      addWallBox(8.5, 1.4, 0.2, 0, 0.7, 3.2, orange);
+      addWallBox(0.2, 1.4, 4.5, 4.2, 0.7, 1.2, orange);
+      addWallBox(0.2, 1.4, 3.5, -4.2, 0.7, 2.0, orange);
+
+      // "공사중" boards
+      const board = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.0), makeMat(0xf5f5f5));
+      board.position.set(0, 1.5, 3.35);
+      scene.add(board);
+      const stripe = new THREE.Mesh(
+        new THREE.BoxGeometry(2.2, 0.18, 0.04),
+        makeMat(0xe04040, { emissive: 0xe04040, emissiveIntensity: 0.15 })
+      );
+      stripe.position.set(0, 1.5, 3.4);
+      scene.add(stripe);
+
+      // Cargo / equipment piles blocking center-right shortcut
+      [[1.5, 0.5, 5.5], [2.8, 0.45, 5.2], [-1.2, 0.4, 5.8]].forEach(([x, y, z], i) => {
+        const box = new THREE.Mesh(
+          new THREE.BoxGeometry(1.2 - i * 0.15, 0.9, 0.9),
+          i === 1 ? orange : gray
+        );
+        box.position.set(x, y, z);
+        box.castShadow = true;
+        scene.add(box);
+        addCollider(box, 'wall');
+      });
+
+      // Temporary bollards near edge (block cutting across near yellow line)
+      [-2.5, 2.5].forEach((x) => {
+        const bollard = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.18, 0.2, 1.1, 10),
+          makeMat(0xf0c040, { emissive: 0xf0c040, emissiveIntensity: 0.2 })
+        );
+        bollard.position.set(x, 0.55, -1.2);
+        bollard.castShadow = true;
+        scene.add(bollard);
+        addCollider(bollard, 'wall');
+      });
+
+      // Mid barricade so you can't go elevator → straight down center
+      addWallBox(6, 1.2, 0.25, -1, 0.6, 7.2, orange);
+    }
+
+    function registerTrainCollider(mesh) {
+      const idx = addCollider(mesh, 'wall');
+      trainColliders.push({ mesh, colliderIndex: idx });
+    }
+
+    function syncTrainColliders() {
+      trainColliders.forEach(({ mesh, colliderIndex }) => {
+        mesh.updateMatrixWorld(true);
+        colliders[colliderIndex].box.setFromObject(mesh);
+      });
+    }
+
+    function setCenterGapActive(active) {
+      if (!centerGapHazard) return;
+      centerGapHazard.visible = active;
+      setBoardingVisuals(!active);
+      const box = colliders[centerGapHazardIndex].box;
+      if (active) {
+        centerGapHazard.updateMatrixWorld(true);
+        box.setFromObject(centerGapHazard);
+        const existing = hazards.find((h) => h.id === 'centerGap');
+        if (!existing) {
+          hazards.push({
+            id: 'centerGap',
+            center: new THREE.Vector3(0, 0, -4.2),
+            halfSize: new THREE.Vector3(1.15, 0.75, 0.7),
+            message: '위험! 열차가 없습니다. 선로 틈새가 보입니다.'
+          });
+        }
+      } else {
+        box.makeEmpty();
+        const i = hazards.findIndex((h) => h.id === 'centerGap');
+        if (i >= 0) hazards.splice(i, 1);
+      }
+    }
+
+    function buildTrain() {
+      trainGroup = new THREE.Group();
+      trainGroup.position.set(TRAIN_PARK_X, 0, TRAIN_Z);
+
+      const bodyMat = makeMat(0xc8d0dc, { metalness: 0.35, roughness: 0.4 });
+      const leftBody = new THREE.Mesh(new THREE.BoxGeometry(9.8, 3.0, 3.2), bodyMat);
+      // Floor flush with platform (~y=0) → body bottom near 0
+      leftBody.position.set(-6.1, 1.55, 0);
+      leftBody.castShadow = true;
+      trainGroup.add(leftBody);
+
+      const rightBody = new THREE.Mesh(new THREE.BoxGeometry(9.8, 3.0, 3.2), bodyMat.clone());
+      rightBody.position.set(6.1, 1.55, 0);
+      rightBody.castShadow = true;
+      trainGroup.add(rightBody);
+
+      // Level boarding floor (same height as platform y≈0)
+      const interiorFloor = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 0.08, 3.2),
+        makeMat(0x4a5568, { roughness: 0.85 })
+      );
+      interiorFloor.position.set(0, 0.02, 0.1);
+      trainGroup.add(interiorFloor);
+
+      // Wide flush door sill — no raised step
+      const sill = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 0.05, 0.5),
+        makeMat(0x3ecf8e, {
+          roughness: 0.45,
+          emissive: 0x3ecf8e,
+          emissiveIntensity: 0.3
+        })
+      );
+      sill.position.set(0, 0.025, 1.55);
+      trainGroup.add(sill);
+
+      const doorHeader = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 0.4, 0.15),
+        makeMat(0x88a0b8, { metalness: 0.4 })
+      );
+      doorHeader.position.set(0, 2.75, 1.62);
+      trainGroup.add(doorHeader);
+
+      [-1.55, 1.55].forEach((dx) => {
+        const door = new THREE.Mesh(
+          new THREE.BoxGeometry(1.0, 2.4, 0.08),
+          makeMat(0x6a849c, { metalness: 0.4, roughness: 0.35 })
+        );
+        door.position.set(dx, 1.35, 1.55);
+        trainGroup.add(door);
+      });
+
+      [-7, 7].forEach((dx) => {
+        const door = new THREE.Mesh(
+          new THREE.BoxGeometry(1.6, 2.4, 0.08),
+          makeMat(0x88a0b8, { metalness: 0.4, roughness: 0.35 })
+        );
+        door.position.set(dx, 1.35, 1.62);
+        trainGroup.add(door);
+      });
+
+      const windows = new THREE.Mesh(
+        new THREE.BoxGeometry(20, 0.9, 0.1),
+        makeMat(0x1a2838, { metalness: 0.6, roughness: 0.2, emissive: 0x4a90c8, emissiveIntensity: 0.25 })
+      );
+      windows.position.set(0, 2.15, 1.62);
+      trainGroup.add(windows);
+
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(22.2, 0.15, 3.3), makeMat(0x2d6a4f));
+      stripe.position.y = 3.1;
+      trainGroup.add(stripe);
+
+      const under = new THREE.Mesh(new THREE.BoxGeometry(22, 0.5, 2.8), makeMat(0x222830));
+      under.position.set(0, -0.2, 0);
+      trainGroup.add(under);
+
+      const rearWall = new THREE.Mesh(new THREE.BoxGeometry(22, 3.0, 0.2), makeMat(0xb0b8c4));
+      rearWall.position.set(0, 1.5, -1.5);
+      trainGroup.add(rearWall);
+
+      scene.add(trainGroup);
+
+      // Train colliders — leave wider door corridor (|x| < 1.3)
+      [
+        { geo: [9.6, 4, 3.4], pos: [-6.4, 1.5, 0] },
+        { geo: [9.6, 4, 3.4], pos: [6.4, 1.5, 0] },
+        { geo: [2.8, 4, 0.4], pos: [0, 1.5, -1.55] }
+      ].forEach(({ geo, pos }) => {
+        const col = new THREE.Mesh(
+          new THREE.BoxGeometry(...geo),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        col.position.set(...pos);
+        trainGroup.add(col);
+        registerTrainCollider(col);
+      });
+
+      const doorLight = new THREE.PointLight(0x3ecf8e, 0.75, 6, 2);
+      doorLight.position.set(0, 2.0, 1.8);
+      trainGroup.add(doorLight);
+
+      syncTrainColliders();
+    }
+
+    function buildGapHazard() {
+      const gapMat = makeMat(0x0a0c10, { roughness: 1 });
+      // Track gap left/right — keep clear lane (±2.2m) for level boarding door
+      const gapL = new THREE.Mesh(new THREE.BoxGeometry(17.5, 0.8, 1.0), gapMat);
+      gapL.position.set(-11.2, -0.35, -4.1);
+      scene.add(gapL);
+      const gapR = new THREE.Mesh(new THREE.BoxGeometry(17.5, 0.8, 1.0), gapMat.clone());
+      gapR.position.set(11.2, -0.35, -4.1);
+      scene.add(gapR);
+
+      // Raised sill only beside the door (ends before boarding lane)
+      const stepMat = makeMat(0x8899aa, { metalness: 0.3 });
+      const stepL = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.38, 0.5), stepMat);
+      stepL.position.set(-6.8, 0.19, -4.55);
+      scene.add(stepL);
+      const stepR = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.38, 0.5), stepMat.clone());
+      stepR.position.set(6.8, 0.19, -4.55);
+      scene.add(stepR);
+
+      // Tip-over hazards stay away from door corridor (|x| < 2.2)
+      [
+        { geo: [8.4, 1.5, 1.4], pos: [-6.7, 0.75, -4.2] }, // x: -10.9 .. -2.5
+        { geo: [8.4, 1.5, 1.4], pos: [6.7, 0.75, -4.2] }   // x: 2.5 .. 10.9
+      ].forEach(({ geo, pos }) => {
+        const hazardMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(...geo),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hazardMesh.position.set(...pos);
+        scene.add(hazardMesh);
+        addCollider(hazardMesh, 'hazard');
+        hazards.push({
+          center: new THREE.Vector3(pos[0], 0, pos[2]),
+          halfSize: new THREE.Vector3(geo[0] / 2, geo[1] / 2, geo[2] / 2),
+          message: '위험! 단차가 있습니다.'
+        });
+      });
+
+      // Center gap — only while train is away
+      centerGapHazard = new THREE.Mesh(
+        new THREE.BoxGeometry(2.3, 1.5, 1.4),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      centerGapHazard.position.set(0, 0.75, -4.2);
+      scene.add(centerGapHazard);
+      centerGapHazardIndex = addCollider(centerGapHazard, 'hazard');
+
+      // Visual center hole (hidden when train is docked)
+      centerHoleMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 0.6, 1.0),
+        gapMat.clone()
+      );
+      centerHoleMesh.position.set(0, -0.28, -4.1);
+      scene.add(centerHoleMesh);
+
+      // Platform-side flush boarding plate (covers gap when train present)
+      boardingPlate = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 0.06, 1.8),
+        makeMat(0x3ecf8e, {
+          roughness: 0.45,
+          emissive: 0x3ecf8e,
+          emissiveIntensity: 0.35
+        })
+      );
+      boardingPlate.position.set(0, 0.03, -4.15);
+      boardingPlate.receiveShadow = true;
+      scene.add(boardingPlate);
+    }
+
+    function setBoardingVisuals(trainHere) {
+      if (centerHoleMesh) centerHoleMesh.visible = !trainHere;
+      if (boardingPlate) boardingPlate.visible = !!trainHere;
+    }
+
+    function buildStairs() {
+      const stairsGroup = new THREE.Group();
+      stairsGroup.position.set(14, 0, 4);
+
+      for (let i = 0; i < 8; i++) {
+        const s = new THREE.Mesh(
+          new THREE.BoxGeometry(3.2, 0.2, 0.45),
+          makeMat(i % 2 === 0 ? 0x5a6578 : 0x4a5568)
+        );
+        s.position.set(0, 0.1 + i * 0.2, -i * 0.42);
+        s.castShadow = true;
+        s.receiveShadow = true;
+        stairsGroup.add(s);
+      }
+
+      [-1.7, 1.7].forEach((x) => {
+        const rail = new THREE.Mesh(
+          new THREE.BoxGeometry(0.08, 1.2, 3.6),
+          makeMat(0x888890, { metalness: 0.5 })
+        );
+        rail.position.set(x, 1.4, -1.4);
+        stairsGroup.add(rail);
+      });
+
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.8), makeMat(0xf5f5f5));
+      sign.position.set(0, 2.2, 0.6);
+      stairsGroup.add(sign);
+
+      const xBar1 = new THREE.Mesh(
+        new THREE.BoxGeometry(0.9, 0.08, 0.02),
+        makeMat(0xe04040, { emissive: 0xe04040, emissiveIntensity: 0.2 })
+      );
+      xBar1.position.set(0, 2.2, 0.62);
+      xBar1.rotation.z = Math.PI / 4;
+      stairsGroup.add(xBar1);
+      const xBar2 = xBar1.clone();
+      xBar2.rotation.z = -Math.PI / 4;
+      stairsGroup.add(xBar2);
+
+      scene.add(stairsGroup);
+
+      const stairCol = new THREE.Mesh(
+        new THREE.BoxGeometry(3.4, 2.5, 4.0),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      stairCol.position.set(14, 1.25, 2.5);
+      scene.add(stairCol);
+      addCollider(stairCol, 'hazard');
+      hazards.push({
+        center: new THREE.Vector3(14, 0, 2.5),
+        halfSize: new THREE.Vector3(1.7, 1.25, 2.0),
+        message: '위험! 단차가 있습니다.'
+      });
+    }
+
+    function buildPillars() {
+      const positions = [
+        [-10, 8], [-10, 5], [-10, 2], [-10, -0.5],
+        [-7.5, 6], [-7.5, 3],
+        [-4, 0.5], [2, 0.8],
+        [5, 6], [5, 9]
+      ];
+      positions.forEach(([x, z]) => {
+        const pillar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.45, 0.5, 5, 16),
+          makeMat(0x6a7388, { roughness: 0.65 })
+        );
+        pillar.position.set(x, 2.5, z);
+        pillar.castShadow = true;
+        pillar.receiveShadow = true;
+        scene.add(pillar);
+        addCollider(pillar, 'wall');
+
+        const base = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.6, 0.65, 0.15, 16),
+          makeMat(0x555d70)
+        );
+        base.position.set(x, 0.075, z);
+        scene.add(base);
+      });
+    }
+
+    function buildBarrierWall() {
+      addWallBox(0.35, 2.2, 8, 9.5, 1.1, 4, makeMat(0x4a5568));
+      addWallBox(4, 2.0, 0.35, 11.5, 1.0, 0.5, makeMat(0x4a5568));
+
+      const board = new THREE.Mesh(
+        new THREE.BoxGeometry(2.5, 1.5, 0.1),
+        makeMat(0xffffff, { roughness: 0.5 })
+      );
+      board.position.set(-8, 2, 11.7);
+      scene.add(board);
+    }
+
+    function createFloorArrow() {
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0.55);
+      shape.lineTo(0.35, 0);
+      shape.lineTo(0.12, 0);
+      shape.lineTo(0.12, -0.45);
+      shape.lineTo(-0.12, -0.45);
+      shape.lineTo(-0.12, 0);
+      shape.lineTo(-0.35, 0);
+      shape.closePath();
+
+      const mesh = new THREE.Mesh(
+        new THREE.ShapeGeometry(shape),
+        makeMat(0x3ecf8e, {
+          roughness: 0.35,
+          emissive: 0x3ecf8e,
+          emissiveIntensity: 0.55,
+          transparent: true,
+          opacity: 0.85
+        })
+      );
+      mesh.rotation.x = -Math.PI / 2;
+      return mesh;
+    }
+
+    function buildDetourArrows() {
+      // Elevator → left corridor (around construction) → boarding door
+      const arrowPts = [
+        { x: -13.5, z: 9.2, rot: -Math.PI / 2 },
+        { x: -12, z: 9.2, rot: -Math.PI / 2 },
+        { x: -12, z: 7.5, rot: 0 },
+        { x: -12, z: 5.5, rot: 0 },
+        { x: -12, z: 3.5, rot: 0 },
+        { x: -12, z: 1.5, rot: 0 },
+        { x: -12, z: -0.5, rot: 0 },
+        { x: -10, z: -1.8, rot: -Math.PI / 2 },
+        { x: -7, z: -1.8, rot: -Math.PI / 2 },
+        { x: -4, z: -1.8, rot: -Math.PI / 2 },
+        { x: -1.5, z: -1.8, rot: -Math.PI / 2 },
+        { x: 0, z: -2.4, rot: 0 },
+        { x: 0, z: -3.3, rot: 0 }
+      ];
+      arrowPts.forEach(({ x, z, rot }) => {
+        const arrow = createFloorArrow();
+        arrow.position.set(x, 0.02, z);
+        arrow.rotation.y = rot;
+        scene.add(arrow);
+        detourArrows.push(arrow);
+      });
+
+      const pathMat = makeMat(0x3ecf8e, {
+        roughness: 0.4,
+        emissive: 0x3ecf8e,
+        emissiveIntensity: 0.4,
+        transparent: true,
+        opacity: 0.55
+      });
+
+      function addPath(w, d, x, z) {
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d), pathMat.clone());
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.position.set(x, 0.015, z);
+        scene.add(mesh);
+      }
+
+      addPath(3.5, 1.4, -13.2, 9.2);
+      addPath(1.4, 11, -12, 4);
+      addPath(12, 1.4, -6, -1.8);
+      addPath(1.6, 2.6, 0, -3.0);
+      addPath(2.0, 1.4, 0, -4.1);
+    }
+
+    function createNPC(color) {
+      const group = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.22, 0.7, 4, 8),
+        makeMat(color)
+      );
+      body.position.y = 0.95;
+      body.castShadow = true;
+      group.add(body);
+
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.18, 12, 12),
+        makeMat(0xe8c4a8)
+      );
+      head.position.y = 1.55;
+      head.castShadow = true;
+      group.add(head);
+
+      [-0.1, 0.1].forEach((lx) => {
+        const leg = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.06, 0.06, 0.5, 6),
+          makeMat(0x2a2e38)
+        );
+        leg.position.set(lx, 0.25, 0);
+        group.add(leg);
+      });
+
+      return group;
+    }
+
+    const NPC_BOUNDS = { minX: -17, maxX: 16, minZ: -1.2, maxZ: 10 };
+
+    function pickRandomNpcTarget(near = null) {
+      for (let i = 0; i < 14; i++) {
+        const x = THREE.MathUtils.lerp(NPC_BOUNDS.minX, NPC_BOUNDS.maxX, Math.random());
+        const z = THREE.MathUtils.lerp(NPC_BOUNDS.minZ, NPC_BOUNDS.maxZ, Math.random());
+        // 공사 구역 회피
+        if (Math.abs(x) < 5 && z > 1.8 && z < 5.5) continue;
+        if (near && Math.hypot(x - near.x, z - near.z) < 2.5) continue;
+        return new THREE.Vector3(x, 0, z);
+      }
+      return new THREE.Vector3(
+        THREE.MathUtils.randFloat(NPC_BOUNDS.minX, NPC_BOUNDS.maxX),
+        0,
+        THREE.MathUtils.randFloat(NPC_BOUNDS.minZ, NPC_BOUNDS.maxZ)
+      );
+    }
+
+    function spawnNPCs() {
+      const colors = [0x3d7ea6, 0xc45c6a, 0x5a9e6f, 0x8b6bb5, 0xd4a017, 0xe67e22, 0x6c5ce7];
+      for (let i = 0; i < 6; i++) {
+        const start = pickRandomNpcTarget();
+        const mesh = createNPC(colors[i % colors.length]);
+        mesh.position.copy(start);
+        scene.add(mesh);
+
+        const colMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.55, 1.7, 0.55),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        colMesh.position.set(start.x, 0.85, start.z);
+        scene.add(colMesh);
+
+        const npc = {
+          mesh,
+          target: pickRandomNpcTarget(start),
+          speed: 0.45 + Math.random() * 0.85,
+          pauseTimer: Math.random() * 2,
+          wanderTimer: 1 + Math.random() * 3,
+          fallen: false,
+          fallProgress: 0,
+          hitCooldown: 0,
+          colliderMesh: colMesh,
+          colliderIndex: colliders.length
+        };
+        colliders.push({ box: new THREE.Box3().setFromObject(colMesh), type: 'npc', npc, mesh: colMesh });
+        npcs.push(npc);
+      }
+    }
+
+    // ── Input ──
+    function setKey(code, pressed) {
+      switch (code) {
+        case 'KeyW':
+        case 'ArrowUp':
+          keys.forward = pressed;
+          break;
+        case 'KeyS':
+        case 'ArrowDown':
+          keys.back = pressed;
+          break;
+        case 'KeyA':
+        case 'ArrowLeft':
+          keys.left = pressed;
+          break;
+        case 'KeyD':
+        case 'ArrowRight':
+          keys.right = pressed;
+          break;
+      }
+    }
+
+    function requestPointerLock() {
+      if (!started || gameOver || tipping || gameWon) return;
+      renderer.domElement.requestPointerLock?.();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+      setKey(e.code, true);
+    });
+    window.addEventListener('keyup', (e) => setKey(e.code, false));
+
+    document.addEventListener('pointerlockchange', () => {
+      pointerLocked = document.pointerLockElement === renderer.domElement;
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!pointerLocked || !started || gameOver || tipping) return;
+      player.yaw -= e.movementX * MOUSE_SENS;
+      player.pitch -= e.movementY * MOUSE_SENS;
+      player.pitch = THREE.MathUtils.clamp(player.pitch, -PITCH_LIMIT, PITCH_LIMIT);
+    });
+
+    renderer.domElement.addEventListener('click', () => {
+      requestPointerLock();
+    });
+
+    // ── Collision ──
+    function playerBoxAt(pos) {
+      const h = PLAYER_RADIUS;
+      return new THREE.Box3(
+        new THREE.Vector3(pos.x - h, 0.05, pos.z - h),
+        new THREE.Vector3(pos.x + h, EYE_HEIGHT + 0.2, pos.z + h)
+      );
+    }
+
+    function checkCollision(pos) {
+      const pBox = playerBoxAt(pos);
+      let hitWall = false;
+      let hitHazard = false;
+      let hitNpc = null;
+
+      for (const c of colliders) {
+        if (c.type === 'npc' && c.npc?.fallen) continue;
+        if (!pBox.intersectsBox(c.box)) continue;
+        if (c.type === 'hazard') hitHazard = true;
+        else if (c.type === 'npc') hitNpc = c.npc;
+        else hitWall = true;
+      }
+      return { hitWall, hitHazard, hitNpc };
+    }
+
+    function tryMove(dx, dz) {
+      const result = { hazard: false, wall: false, npc: null };
+      const next = player.position.clone();
+      next.x += dx;
+      next.z += dz;
+
+      if (stage === 'street') {
+        next.x = THREE.MathUtils.clamp(next.x, -12, 12);
+        next.z = THREE.MathUtils.clamp(next.z, 53.5, 82);
+      } else {
+        next.x = THREE.MathUtils.clamp(next.x, -22, 22);
+        const inDoorCorridor = Math.abs(next.x) < 1.2 && trainPresent;
+        next.z = THREE.MathUtils.clamp(next.z, inDoorCorridor ? -7.15 : -2.8, 11);
+      }
+
+      const tryX = player.position.clone();
+      tryX.x = next.x;
+      let col = checkCollision(tryX);
+      if (col.hitHazard) return { hazard: true, wall: false, npc: null };
+      if (col.hitWall) result.wall = true;
+      else player.position.x = next.x;
+
+      const tryZ = player.position.clone();
+      tryZ.z = next.z;
+      col = checkCollision(tryZ);
+      if (col.hitHazard) return { hazard: true, wall: false, npc: null };
+      if (col.hitWall) result.wall = true;
+      else player.position.z = next.z;
+
+      result.npc = checkCollision(player.position).hitNpc;
+      return result;
+    }
+
+    function checkHazardProximity() {
+      // No 단차 warning inside open boarding door when train is here
+      const inSafeDoor = trainPresent && Math.abs(player.position.x) < 2.0 && player.position.z < -1.2;
+      for (const h of hazards) {
+        if (inSafeDoor && h.id !== 'centerGap' && h.message.includes('단차')) continue;
+        const dx = Math.abs(player.position.x - h.center.x);
+        const dz = Math.abs(player.position.z - h.center.z);
+        if (dx < h.halfSize.x + WARN_EXPAND && dz < h.halfSize.z + WARN_EXPAND) {
+          return h.message;
+        }
+      }
+      return null;
+    }
+
+    // ── UI / FX ──
+    function updateScoreUI() {
+      scoreEl.textContent = String(Math.round(safetyScore));
+      scoreFill.style.width = `${safetyScore}%`;
+      scoreEl.classList.toggle('danger', safetyScore < 40);
+    }
+
+    function penalize(amount) {
+      safetyScore = Math.max(0, safetyScore - amount);
+      updateScoreUI();
+    }
+
+    function showWarning(msg) {
+      currentWarning = msg;
+      warnBanner.textContent = msg;
+      warnBanner.classList.add('visible');
+    }
+
+    function hideWarning() {
+      currentWarning = '';
+      warnBanner.classList.remove('visible');
+    }
+
+    function triggerFlash(duration = 0.45) {
+      flashUntil = performance.now() / 1000 + duration;
+      flashPhase = 0;
+    }
+
+    function applySlowdown() {
+      slowdownUntil = performance.now() / 1000 + SLOWDOWN_DURATION;
+    }
+
+    function triggerTipOver() {
+      if (stage !== 'platform' || tipping || gameOver || gameWon) return;
+      tipping = true;
+      tipOverReason = 'hazard';
+      tipOverProgress = 0;
+      tipStartPos.copy(player.position);
+      tipKnockDir.set(0, 0, 0);
+      showWarning('실패! 전복되었습니다.');
+      triggerFlash(1.2);
+    }
+
+    function endGame() {
+      gameOver = true;
+      const titleEl = document.getElementById('fail-title');
+      const descEl = document.getElementById('fail-desc');
+      if (tipOverReason === 'car') {
+        titleEl.textContent = '실패! 차량에 치여 전복되었습니다.';
+        descEl.innerHTML = '신호가 빨간불·노란불일 때 횡단하면<br />지나가는 차량과 충돌할 수 있습니다.<br />파란불을 확인하고 건너세요.';
+      } else {
+        titleEl.textContent = '실패! 전복되었습니다.';
+        descEl.innerHTML = '단차·계단·빈 선로에 무리하게 진입하면<br />전동휠체어가 전복될 수 있습니다.<br />공사 구간을 우회하고, 열차 정차 시에만 탑승하세요.';
+      }
+      gameOverEl.classList.add('visible');
+      hideWarning();
+      document.exitPointerLock?.();
+    }
+
+    function triggerSuccess() {
+      if (gameOver || tipping || gameWon || !trainPresent) return;
+      gameWon = true;
+      gameOver = true;
+      // 탑승 성공 시 열차 정차 상태로 고정
+      trainState = 'dwelling';
+      trainStateTime = 0;
+      trainPresent = true;
+      if (trainGroup) trainGroup.position.x = TRAIN_PARK_X;
+      syncTrainColliders();
+      setCenterGapActive(false);
+      setBoardingVisuals(true);
+      trainStatusEl.classList.remove('away', 'moving');
+      trainStatusEl.textContent = '탑승 완료';
+      trainSubEl.textContent = '열차가 정차해 있습니다';
+      hideWarning();
+      dangerFlash.classList.remove('active');
+      successEl.classList.add('visible');
+      document.exitPointerLock?.();
+    }
+
+    function isInsideBoardingZone() {
+      if (stage !== 'platform' || !trainPresent) return false;
+      const { x, z } = player.position;
+      return (
+        x >= boardingZone.minX && x <= boardingZone.maxX &&
+        z >= boardingZone.minZ && z <= boardingZone.maxZ
+      );
+    }
+
+    function isInStreetElevator() {
+      const { x, z } = player.position;
+      return (
+        x >= STREET_ELEV_ZONE.minX && x <= STREET_ELEV_ZONE.maxX &&
+        z >= STREET_ELEV_ZONE.minZ && z <= STREET_ELEV_ZONE.maxZ
+      );
+    }
+
+    function beginPlatformTransition() {
+      if (transitioning || streetElevatorUsed || stage !== 'street') return;
+      transitioning = true;
+      streetElevatorUsed = true;
+      document.exitPointerLock?.();
+      showWarning('엘리베이터 탑승 · 승강장으로 이동합니다');
+      fadeEl.classList.add('active');
+
+      setTimeout(() => {
+        clearStreetCars();
+        applyStageVisuals('platform');
+        player.position.set(PLATFORM_SPAWN.x, 0, PLATFORM_SPAWN.z);
+        player.yaw = PLATFORM_SPAWN.yaw;
+        player.pitch = 0;
+        displaySpeed = 0;
+        hideWarning();
+        dangerFlash.classList.remove('active');
+        started = false;
+        showPlatformStartScreen();
+        camera.position.set(player.position.x, EYE_HEIGHT, player.position.z);
+        camera.rotation.order = 'YXZ';
+        camera.rotation.set(0, player.yaw, 0);
+
+        setTimeout(() => {
+          fadeEl.classList.remove('active');
+          transitioning = false;
+        }, 400);
+      }, 750);
+    }
+
+    function updateTrainHud() {
+      const remain = Math.max(0, Math.ceil(
+        (trainState === 'dwelling' ? TRAIN_DWELL :
+          trainState === 'away' ? TRAIN_AWAY :
+          TRAIN_MOVE_TIME) - trainStateTime
+      ));
+      trainStatusEl.classList.remove('away', 'moving');
+      if (trainState === 'dwelling') {
+        trainStatusEl.textContent = '정차 중';
+        trainSubEl.textContent = `탑승 가능 · ${remain}초 후 출발`;
+      } else if (trainState === 'departing') {
+        trainStatusEl.textContent = '출발';
+        trainStatusEl.classList.add('moving');
+        trainSubEl.textContent = '문이 닫히며 열차를 떠납니다';
+      } else if (trainState === 'away') {
+        trainStatusEl.textContent = '운행 중';
+        trainStatusEl.classList.add('away');
+        trainSubEl.textContent = `${remain}초 후 도착 · 지금은 탑승 불가`;
+      } else {
+        trainStatusEl.textContent = '진입 중';
+        trainStatusEl.classList.add('moving');
+        trainSubEl.textContent = '곧 정차합니다 · 잠시만 기다려 주세요';
+      }
+    }
+
+    function updateTrain(dt) {
+      if (!trainGroup || gameWon) return;
+      trainStateTime += dt;
+
+      if (trainState === 'dwelling') {
+        trainPresent = true;
+        trainGroup.position.x = TRAIN_PARK_X;
+        if (trainStateTime >= TRAIN_DWELL) {
+          trainState = 'departing';
+          trainStateTime = 0;
+          trainPresent = false;
+          setCenterGapActive(true);
+        }
+      } else if (trainState === 'departing') {
+        const t = Math.min(1, trainStateTime / TRAIN_MOVE_TIME);
+        const ease = t * t * (3 - 2 * t);
+        trainGroup.position.x = THREE.MathUtils.lerp(TRAIN_PARK_X, TRAIN_EXIT_X, ease);
+        trainPresent = false;
+        if (t >= 1) {
+          trainState = 'away';
+          trainStateTime = 0;
+          // 다음 진입을 위해 반대편으로 이동
+          trainGroup.position.x = TRAIN_ENTER_X;
+        }
+      } else if (trainState === 'away') {
+        trainPresent = false;
+        trainGroup.position.x = TRAIN_ENTER_X;
+        if (trainStateTime >= TRAIN_AWAY) {
+          trainState = 'arriving';
+          trainStateTime = 0;
+        }
+      } else if (trainState === 'arriving') {
+        const t = Math.min(1, trainStateTime / TRAIN_MOVE_TIME);
+        const ease = t * t * (3 - 2 * t);
+        trainGroup.position.x = THREE.MathUtils.lerp(TRAIN_ENTER_X, TRAIN_PARK_X, ease);
+        trainPresent = false;
+        if (t >= 1) {
+          trainState = 'dwelling';
+          trainStateTime = 0;
+          trainGroup.position.x = TRAIN_PARK_X;
+          trainPresent = true;
+          setCenterGapActive(false);
+        }
+      }
+
+      syncTrainColliders();
+      updateTrainHud();
+    }
+
+    function resetGame() {
+      player.position.set(STREET_SPAWN.x, 0, STREET_SPAWN.z);
+      player.yaw = STREET_SPAWN.yaw;
+      player.pitch = 0;
+      safetyScore = 100;
+      updateScoreUI();
+      gameOver = false;
+      gameWon = false;
+      tipping = false;
+      tipOverProgress = 0;
+      tipOverReason = 'hazard';
+      slowdownUntil = 0;
+      displaySpeed = 0;
+      streetElevatorUsed = false;
+      transitioning = false;
+      clearStreetCars();
+      trafficTimer = 0;
+      carSpawnTimer = 0;
+      setTrafficPhase('red');
+      spawnStreetCar(1);
+      spawnStreetCar(-1);
+      carSpawnTimer = 1.5;
+      hideWarning();
+      gameOverEl.classList.remove('visible');
+      successEl.classList.remove('visible');
+      fadeEl.classList.remove('active');
+      applyStageVisuals('street');
+      showStreetStartScreen();
+      started = false;
+      camera.rotation.order = 'YXZ';
+      camera.rotation.set(0, player.yaw, 0);
+      camera.position.set(player.position.x, EYE_HEIGHT, player.position.z);
+
+      trainState = 'dwelling';
+      trainStateTime = 0;
+      trainPresent = true;
+      if (trainGroup) trainGroup.position.x = TRAIN_PARK_X;
+      setCenterGapActive(false);
+      syncTrainColliders();
+      updateTrainHud();
+
+      npcs.forEach((npc) => {
+        npc.fallen = false;
+        npc.fallProgress = 0;
+        npc.hitCooldown = 0;
+        const pos = pickRandomNpcTarget();
+        npc.mesh.rotation.set(0, 0, 0);
+        npc.mesh.position.copy(pos);
+        npc.mesh.position.y = 0;
+        npc.target = pickRandomNpcTarget(pos);
+        npc.pauseTimer = Math.random() * 2;
+        npc.wanderTimer = 1 + Math.random() * 3;
+        npc.speed = 0.45 + Math.random() * 0.85;
+      });
+    }
+
+    function knockNpc(npc) {
+      if (!npc || npc.fallen) return;
+      npc.fallen = true;
+      npc.fallProgress = 0;
+      showWarning('주의! 보행자와 충돌했습니다.');
+      triggerFlash(0.55);
+      penalize(NPC_PENALTY);
+      applySlowdown();
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function updateNPCs(dt, now) {
+      npcs.forEach((npc) => {
+        if (npc.fallen) {
+          npc.fallProgress = Math.min(1, npc.fallProgress + dt * 2.2);
+          const t = npc.fallProgress;
+          npc.mesh.rotation.z = THREE.MathUtils.lerp(0, Math.PI / 2, easeOutCubic(t));
+          npc.mesh.position.y = THREE.MathUtils.lerp(0, -0.15, t);
+          return;
+        }
+
+        if (npc.hitCooldown > now) {
+          // 잠시 멈춤
+        } else {
+          npc.wanderTimer -= dt;
+          if (npc.wanderTimer <= 0) {
+            npc.wanderTimer = 1.5 + Math.random() * 4;
+            if (Math.random() > 0.3) {
+              npc.target = pickRandomNpcTarget(npc.mesh.position);
+              npc.speed = 0.4 + Math.random() * 0.9;
+            }
+          }
+
+          const dir = new THREE.Vector3().subVectors(npc.target, npc.mesh.position);
+          dir.y = 0;
+          const dist = dir.length();
+
+          if (dist < 0.25) {
+            npc.pauseTimer -= dt;
+            if (npc.pauseTimer <= 0) {
+              npc.target = pickRandomNpcTarget(npc.mesh.position);
+              npc.pauseTimer = 0.4 + Math.random() * 2.8;
+              npc.speed = 0.4 + Math.random() * 0.9;
+            }
+          } else {
+            dir.normalize();
+            npc.mesh.position.addScaledVector(dir, npc.speed * dt);
+            npc.mesh.rotation.y = Math.atan2(dir.x, dir.z);
+          }
+        }
+
+        npc.colliderMesh.position.x = npc.mesh.position.x;
+        npc.colliderMesh.position.z = npc.mesh.position.z;
+        npc.colliderMesh.position.y = 0.85;
+        npc.colliderMesh.updateMatrixWorld(true);
+        colliders[npc.colliderIndex].box.setFromObject(npc.colliderMesh);
+      });
+    }
+
+    function updateDetourFx(time) {
+      detourArrows.forEach((a, i) => {
+        const pulse = 0.55 + 0.35 * Math.sin(time * 3 + i * 0.7);
+        a.material.opacity = pulse;
+        a.material.emissiveIntensity = 0.35 + 0.4 * Math.sin(time * 3 + i * 0.7);
+        a.position.y = 0.02 + 0.01 * Math.sin(time * 2 + i);
+      });
+    }
+
+    // ── Main loop ──
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const now = performance.now() / 1000;
+
+      if (!started) {
+        camera.position.set(player.position.x, EYE_HEIGHT, player.position.z);
+        camera.rotation.order = 'YXZ';
+        camera.rotation.y = player.yaw + Math.sin(now * 0.3) * 0.05;
+        camera.rotation.x = 0;
+        camera.rotation.z = 0;
+        renderer.render(scene, camera);
         return;
       }
 
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        preview.src = e.target.result;
-        preview.style.display = 'block';
-        placeholder.style.display = 'none';
-        hasImage = true;
-        setPendingResult();
-      };
-      reader.readAsDataURL(file);
-    });
+      updateNPCs(dt, now);
+      updateDetourFx(now);
+      if (stage === 'platform') updateTrain(dt);
+      if (stage === 'street') {
+        updateTrafficSignal(dt);
+        updateStreetCars(dt, now);
+      }
 
-    analyzeBtn.addEventListener('click', () => {
-      if (!hasImage) {
-        setNoImageResult();
+      if (transitioning) {
+        renderer.render(scene, camera);
         return;
       }
 
-      const mode = modeSelect.value;
-      const memoText = memo.value.trim();
+      if (tipping) {
+        tipOverProgress = Math.min(1, tipOverProgress + dt * (tipOverReason === 'car' ? 1.15 : 1.6));
+        const t = tipOverProgress;
+        const fly = tipOverReason === 'car';
 
-      let risk = '상';
-      let label = '기본 위험도 상';
-      let desc = '계단과 높은 단차가 전동휠체어 이동을 크게 방해합니다.';
-      let boxClass = 'risk-high';
+        if (fly) {
+          // 차량에 치여 날아간 뒤 바닥에 꽂히는 연출
+          const launch = Math.sin(t * Math.PI) * 2.4;
+          player.position.set(
+            tipStartPos.x + tipKnockDir.x * t * 4.5,
+            0,
+            tipStartPos.z + tipKnockDir.z * t * 2.2
+          );
+          camera.position.set(
+            player.position.x,
+            EYE_HEIGHT * (1 - t * 0.85) + launch,
+            player.position.z
+          );
+          camera.rotation.order = 'YXZ';
+          camera.rotation.y = player.yaw + tipKnockDir.x * t * 1.8;
+          camera.rotation.x = -t * (Math.PI / 2) * 1.05;
+          camera.rotation.z = tipKnockDir.x * t * 1.4 + Math.sin(t * 12) * 0.25 * (1 - t);
+        } else {
+          const pitch = t * (Math.PI / 2) * 0.95;
+          const roll = t * 0.45;
+          camera.position.set(
+            player.position.x,
+            EYE_HEIGHT * (1 - t * 0.75),
+            player.position.z
+          );
+          camera.rotation.order = 'YXZ';
+          camera.rotation.y = player.yaw;
+          camera.rotation.x = -pitch;
+          camera.rotation.z = roll;
+        }
 
-      if (mode === 'wheelchair') {
-        risk = '상';
-        label = '전동휠체어 기준 위험도 상';
-        desc = '전동휠체어 기준으로 접근이 매우 어렵습니다. 엘리베이터 확인이 필요합니다.';
-        boxClass = 'risk-high';
-      } else if (mode === 'elderly') {
-        risk = '중';
-        label = '고령 이동 기준 위험도 중';
-        desc = '고령 이용자에게도 계단과 단차가 부담되는 상황입니다.';
-        boxClass = 'risk-mid';
+        dangerFlash.classList.toggle('active', Math.sin(now * 18) > 0);
+        if (tipOverProgress >= 1 && !gameOver) endGame();
+        renderer.render(scene, camera);
+        return;
       }
 
-      if (memoText.includes('엘리베이터') || memoText.includes('경사로')) {
-        risk = '중';
-        label = '우회 가능성 확인됨';
-        desc = '우회 가능한 시설이 언급되어 위험도가 다소 낮아집니다.';
-        boxClass = 'risk-mid';
+      if (!gameOver) {
+        let moveX = 0;
+        let moveZ = 0;
+        if (keys.forward) moveZ += 1;
+        if (keys.back) moveZ -= 1;
+        if (keys.left) moveX -= 1;
+        if (keys.right) moveX += 1;
+
+        const moving = moveX !== 0 || moveZ !== 0;
+        const slowed = now < slowdownUntil;
+        const moveSpeed = slowed ? SLOW_SPEED * SLOWDOWN_FACTOR : CRUISE;
+
+        displaySpeed = THREE.MathUtils.damp(displaySpeed, moving ? moveSpeed : 0, 8, dt);
+
+        if (moving) {
+          const len = Math.hypot(moveX, moveZ);
+          moveX /= len;
+          moveZ /= len;
+
+          // Movement relative to look direction: W forward, A/D strafe
+          // Camera looks along (-sin(yaw), 0, -cos(yaw)) in Three.js
+          const sinY = Math.sin(player.yaw);
+          const cosY = Math.cos(player.yaw);
+          const dx = (-sinY * moveZ + cosY * moveX) * moveSpeed * dt;
+          const dz = (-cosY * moveZ - sinY * moveX) * moveSpeed * dt;
+          const result = tryMove(dx, dz);
+
+          if (result.hazard) {
+            triggerTipOver();
+          } else if (result.wall) {
+            if (now - lastWallPenalty > 0.6) {
+              lastWallPenalty = now;
+              penalize(WALL_PENALTY);
+              applySlowdown();
+              triggerFlash(0.3);
+            }
+            displaySpeed *= 0.15;
+          }
+
+          if (result.npc && result.npc.hitCooldown < now) {
+            result.npc.hitCooldown = now + 2.5;
+            knockNpc(result.npc);
+          }
+        } else {
+          displaySpeed = THREE.MathUtils.damp(displaySpeed, 0, 10, dt);
+        }
+
+        if (isInsideBoardingZone()) {
+          triggerSuccess();
+        }
+
+        if (stage === 'street' && isInStreetElevator()) {
+          beginPlatformTransition();
+        }
+
+        const idleHit = checkCollision(player.position);
+        if (idleHit.hitNpc && idleHit.hitNpc.hitCooldown < now) {
+          idleHit.hitNpc.hitCooldown = now + 2.5;
+          knockNpc(idleHit.hitNpc);
+        }
+
+        let proxMsg = stage === 'platform' ? checkHazardProximity() : getStreetSignalWarning();
+        if (!proxMsg && stage === 'platform' && !trainPresent && Math.abs(player.position.x) < 2.2 && player.position.z < -1.5 && player.position.z > -3.5) {
+          proxMsg = '열차가 정차할 때까지 기다려 주세요.';
+        }
+        const npcWarnActive = currentWarning.includes('보행자') && now < flashUntil;
+        const carWarnActive = currentWarning.includes('차량') && now < flashUntil;
+
+        if (!npcWarnActive && !carWarnActive) {
+          if (proxMsg) {
+            showWarning(proxMsg);
+            const isSoft = proxMsg.includes('기다려') || proxMsg.includes('노란불');
+            if (!isSoft) {
+              dangerFlash.classList.toggle('active', Math.sin(now * 10) > 0.25);
+            } else {
+              dangerFlash.classList.remove('active');
+            }
+          } else {
+            hideWarning();
+            if (now >= flashUntil) dangerFlash.classList.remove('active');
+          }
+        }
+
+        if (now < flashUntil && (!proxMsg || npcWarnActive)) {
+          flashPhase += dt;
+          dangerFlash.classList.toggle('active', Math.sin(flashPhase * 22) > 0);
+        }
+
+        if (currentWarning.includes('보행자') && now >= flashUntil) {
+          hideWarning();
+        }
+        if (currentWarning.includes('차량') && now >= flashUntil) {
+          hideWarning();
+        }
+
+        camera.position.set(player.position.x, EYE_HEIGHT, player.position.z);
+        camera.rotation.order = 'YXZ';
+        camera.rotation.x = player.pitch;
+        camera.rotation.z = 0;
+        camera.rotation.y = player.yaw;
       }
 
-      resultRisk.textContent = risk;
-      resultLabel.textContent = label;
-      resultDesc.textContent = desc;
+      speedEl.textContent = (displaySpeed * 3.6).toFixed(1);
 
-      riskBox.className = `pill ${boxClass}`;
-      riskBox.innerHTML = `<strong>위험도:</strong> ${risk}`;
-      emotionBox.innerHTML = '<strong>심리 상태:</strong> 불안, 짜증';
-      routeBox.innerHTML = `<strong>판단:</strong> ${memoText || desc}`;
+      renderer.render(scene, camera);
+    }
+
+    // ── Bootstrap ──
+    buildScene();
+    updateScoreUI();
+    animate();
+
+    document.getElementById('start-btn').addEventListener('click', () => {
+      started = true;
+      startScreen.classList.add('hidden');
+      requestPointerLock();
     });
 
-    resetBtn.addEventListener('click', () => {
-      imageInput.value = '';
-      modeSelect.value = 'default';
-      memo.value = '';
-      hasImage = false;
-      preview.src = '';
-      preview.style.display = 'none';
-      placeholder.style.display = 'block';
-      setDefaultResult();
+    document.getElementById('restart-btn').addEventListener('click', () => {
+      resetGame();
     });
 
-    function setDefaultResult() {
-      resultRisk.textContent = '-';
-      resultLabel.textContent = '이미지 대기 중';
-      resultDesc.textContent = '사진을 업로드한 뒤 위험도 분석을 실행하세요.';
-      riskBox.className = 'pill risk-mid';
-      riskBox.innerHTML = '<strong>위험도:</strong> 확인 전';
-      emotionBox.innerHTML = '<strong>심리 상태:</strong> 불안, 짜증';
-      routeBox.innerHTML = '<strong>판단:</strong> 이미지를 업로드한 뒤 분석 버튼을 눌러주세요.';
-    }
+    document.getElementById('success-restart-btn').addEventListener('click', () => {
+      resetGame();
+    });
 
-    function setPendingResult() {
-      resultRisk.textContent = '?';
-      resultLabel.textContent = '이미지 준비됨';
-      resultDesc.textContent = '분석 버튼을 누르면 위험도를 표시합니다.';
-      riskBox.className = 'pill risk-mid';
-      riskBox.innerHTML = '<strong>위험도:</strong> 확인 전';
-      emotionBox.innerHTML = '<strong>심리 상태:</strong> 불안, 짜증';
-      routeBox.innerHTML = '<strong>판단:</strong> 이미지가 업로드되었습니다. 분석을 시작할 수 있습니다.';
-    }
-
-    function setNoImageResult() {
-      resultRisk.textContent = '!';
-      resultLabel.textContent = '이미지 필요';
-      resultDesc.textContent = '먼저 지하철 이미지를 업로드하세요.';
-      riskBox.className = 'pill risk-mid';
-      riskBox.innerHTML = '<strong>위험도:</strong> 확인 전';
-      emotionBox.innerHTML = '<strong>심리 상태:</strong> 불안, 짜증';
-      routeBox.innerHTML = '<strong>판단:</strong> 이미지를 먼저 올려야 분석할 수 있습니다.';
-    }
-
-    setDefaultResult();
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
   </script>
 </body>
 </html>
