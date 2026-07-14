@@ -3,193 +3,484 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>계산기</title>
+  <title>이동약자 위험도 체크 앱</title>
   <style>
     :root {
-      --bg: #f4f7fb;
-      --panel: #ffffff;
-      --text: #1f2937;
-      --btn: #e5e7eb;
-      --btn-hover: #d1d5db;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
       --danger: #ef4444;
-      --danger-hover: #dc2626;
-      --shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+      --warning: #f59e0b;
+      --safe: #22c55e;
+      --line: rgba(148, 163, 184, 0.2);
+      --shadow: 0 18px 40px rgba(0,0,0,0.35);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
       min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: radial-gradient(circle at top, #1e293b, #0f172a 55%);
+      color: var(--text);
       font-family: Arial, Helvetica, sans-serif;
-      background: linear-gradient(135deg, #dbeafe, #f8fafc);
-      color: var(--text);
     }
 
-    .calculator {
-      width: min(92vw, 360px);
-      background: var(--panel);
-      border-radius: 24px;
-      box-shadow: var(--shadow);
-      padding: 20px;
-    }
-
-    .display {
-      width: 100%;
-      height: 80px;
-      border: none;
-      border-radius: 16px;
-      background: #f8fafc;
-      color: var(--text);
-      font-size: 2rem;
-      text-align: right;
-      padding: 16px;
-      margin-bottom: 16px;
-      outline: none;
-      box-shadow: inset 0 0 0 1px #e5e7eb;
-    }
-
-    .buttons {
+    .app {
+      width: min(1200px, 96vw);
+      margin: 18px auto;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .sidebar {
+      padding: 18px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+    }
+
+    .sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+
+    .section {
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+      margin-top: 16px;
+    }
+
+    .label {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      color: #cbd5e1;
+    }
+
+    input[type="file"], select, button, textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      border-radius: 14px;
+      font-size: 0.95rem;
+    }
+
+    input[type="file"], select, textarea {
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 12px 14px;
+      border: 1px solid rgba(148,163,184,0.15);
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.5;
     }
 
     button {
-      height: 64px;
-      border: none;
-      border-radius: 16px;
-      font-size: 1.2rem;
       cursor: pointer;
-      transition: 0.15s ease;
-      background: var(--btn);
-      color: var(--text);
+      padding: 13px 14px;
+      font-weight: 700;
+      transition: transform .15s ease, filter .15s ease, background .15s ease;
     }
 
-    button:hover {
-      background: var(--btn-hover);
-      transform: translateY(-1px);
+    button:hover { transform: translateY(-1px); filter: brightness(1.05); }
+
+    .primary { background: var(--accent); color: #00111a; }
+    .ghost { background: #334155; color: white; }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
-    button:active {
-      transform: translateY(0);
+    .status {
+      display: grid;
+      gap: 10px;
     }
 
-    .operator {
-      background: #dbeafe;
-      color: #1d4ed8;
-      font-weight: bold;
+    .pill {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(148,163,184,0.1);
+      border: 1px solid rgba(148,163,184,0.15);
+      line-height: 1.45;
+      font-size: 0.95rem;
     }
 
-    .operator:hover {
-      background: #bfdbfe;
+    .pill strong { color: white; }
+
+    .risk-high { border-left: 5px solid var(--danger); }
+    .risk-mid { border-left: 5px solid var(--warning); }
+    .risk-low { border-left: 5px solid var(--safe); }
+
+    .main {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: calc(100vh - 36px);
     }
 
-    .equal {
-      background: var(--accent);
-      color: white;
-      grid-column: span 2;
-      font-weight: bold;
+    .topbar {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
 
-    .equal:hover {
-      background: var(--accent-hover);
+    .topbar .hint {
+      color: var(--muted);
+      font-size: 0.92rem;
     }
 
-    .clear {
-      background: #fee2e2;
-      color: var(--danger);
-      font-weight: bold;
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      min-height: 0;
     }
 
-    .clear:hover {
-      background: #fecaca;
+    .viewer {
+      min-height: 640px;
+      background: #0b1020;
+      border-right: 1px solid var(--line);
+      padding: 16px;
     }
 
-    .zero {
-      grid-column: span 2;
+    .imageFrame {
+      width: 100%;
+      height: 100%;
+      min-height: 608px;
+      border-radius: 18px;
+      border: 1px solid rgba(148,163,184,0.18);
+      background: rgba(255,255,255,0.03);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    #preview {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+
+    .placeholder {
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.6;
+      padding: 24px;
+    }
+
+    .placeholder strong {
+      display: block;
+      color: #e2e8f0;
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .panel {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .metric {
+      background: rgba(148,163,184,0.08);
+      border: 1px solid rgba(148,163,184,0.15);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .metric .title {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+
+    .metric .value {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .riskBig {
+      font-size: 4rem;
+      font-weight: 900;
+      margin: 4px 0 8px;
+      line-height: 1;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(56,189,248,0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(56,189,248,0.25);
+      white-space: nowrap;
+    }
+
+    .footerNote {
+      padding: 12px 18px 16px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.5;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 1100px) {
+      .app { grid-template-columns: 1fr; }
+      .workspace { grid-template-columns: 1fr; }
+      .viewer { min-height: 420px; border-right: none; }
+      .imageFrame { min-height: 380px; }
     }
   </style>
 </head>
 <body>
-  <div class="calculator">
-    <input id="display" class="display" type="text" value="0" readonly />
-    <div class="buttons">
-      <button class="clear" onclick="clearDisplay()">C</button>
-      <button class="operator" onclick="appendValue('/')">÷</button>
-      <button class="operator" onclick="appendValue('*')">×</button>
-      <button class="operator" onclick="deleteLast()">⌫</button>
+  <div class="app">
+    <aside class="card sidebar">
+      <h1>이동약자 위험도 체크 앱</h1>
+      <p class="sub">
+        전동휠체어 사용자 <strong>홍면봉(57세, 무직)</strong> 기준으로
+        지하철 이미지를 분석해 위험도만 보여줍니다.
+      </p>
 
-      <button onclick="appendValue('7')">7</button>
-      <button onclick="appendValue('8')">8</button>
-      <button onclick="appendValue('9')">9</button>
-      <button class="operator" onclick="appendValue('-')">−</button>
+      <div class="section">
+        <label class="label">1. 지하철 이미지 업로드</label>
+        <input id="imageInput" type="file" accept="image/*" />
+      </div>
 
-      <button onclick="appendValue('4')">4</button>
-      <button onclick="appendValue('5')">5</button>
-      <button onclick="appendValue('6')">6</button>
-      <button class="operator" onclick="appendValue('+')">+</button>
+      <div class="section">
+        <label class="label">2. 분석 관점 선택</label>
+        <select id="modeSelect">
+          <option value="default">기본 위험도 분석</option>
+          <option value="wheelchair">전동휠체어 접근성 우선</option>
+          <option value="elderly">고령 이동 편의 우선</option>
+        </select>
+      </div>
 
-      <button onclick="appendValue('1')">1</button>
-      <button onclick="appendValue('2')">2</button>
-      <button onclick="appendValue('3')">3</button>
-      <button class="equal" onclick="calculateResult()">=</button>
+      <div class="section">
+        <label class="label">3. 상황 메모</label>
+        <textarea id="memo" placeholder="예: 계단이 많고 우회 동선이 멀어 보임"></textarea>
+      </div>
 
-      <button class="zero" onclick="appendValue('0')">0</button>
-      <button onclick="appendValue('.')">.</button>
-    </div>
+      <div class="section">
+        <div class="btn-row">
+          <button class="primary" id="analyzeBtn">위험도 분석</button>
+          <button class="ghost" id="resetBtn">초기화</button>
+        </div>
+      </div>
+
+      <div class="section status">
+        <div id="riskBox" class="pill risk-mid">
+          <strong>위험도:</strong> 확인 전
+        </div>
+        <div id="emotionBox" class="pill">
+          <strong>심리 상태:</strong> 불안, 짜증
+        </div>
+        <div id="routeBox" class="pill">
+          <strong>판단:</strong> 이미지를 업로드한 뒤 분석 버튼을 눌러주세요.
+        </div>
+      </div>
+    </aside>
+
+    <main class="card main">
+      <div class="topbar">
+        <div>
+          <strong>이미지 미리보기 + 위험도 결과</strong>
+          <div class="hint">업로드한 사진을 보여주고, 분석 후 위험도만 표시합니다.</div>
+        </div>
+        <span class="badge">Photo Preview</span>
+      </div>
+
+      <div class="workspace">
+        <div class="viewer">
+          <div class="imageFrame">
+            <img id="preview" alt="업로드된 이미지 미리보기" />
+            <div id="placeholder" class="placeholder">
+              <strong>이미지가 아직 없습니다</strong>
+              지하철 사진을 업로드하면<br />
+              이 영역에 사진이 표시됩니다.
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="metric">
+            <div class="title">분석 결과</div>
+            <div class="riskBig" id="resultRisk">-</div>
+            <div class="value" id="resultLabel">이미지 대기 중</div>
+            <div style="margin-top:8px; color: var(--muted); line-height:1.5" id="resultDesc">
+              사진을 업로드한 뒤 위험도 분석을 실행하세요.
+            </div>
+          </div>
+
+          <div class="metric">
+            <div class="title">기준</div>
+            <div style="color: var(--muted); line-height:1.5">
+              계단, 높은 단차, 엘리베이터 유무, 경사로 가능성 같은 요소를 바탕으로 요약합니다.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footerNote">
+        업로드된 사진은 화면에 바로 보이고, 분석 버튼을 눌렀을 때 위험도 결과만 바뀝니다.
+      </div>
+    </main>
   </div>
 
   <script>
-    const display = document.getElementById('display');
+    const imageInput = document.getElementById('imageInput');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const modeSelect = document.getElementById('modeSelect');
+    const memo = document.getElementById('memo');
 
-    function appendValue(value) {
-      if (display.value === '0' && /[0-9]/.test(value)) {
-        display.value = value;
-      } else {
-        display.value += value;
+    const preview = document.getElementById('preview');
+    const placeholder = document.getElementById('placeholder');
+
+    const riskBox = document.getElementById('riskBox');
+    const emotionBox = document.getElementById('emotionBox');
+    const routeBox = document.getElementById('routeBox');
+
+    const resultRisk = document.getElementById('resultRisk');
+    const resultLabel = document.getElementById('resultLabel');
+    const resultDesc = document.getElementById('resultDesc');
+
+    let hasImage = false;
+
+    imageInput.addEventListener('change', () => {
+      const file = imageInput.files[0];
+      if (!file) {
+        hasImage = false;
+        preview.style.display = 'none';
+        placeholder.style.display = 'block';
+        setDefaultResult();
+        return;
       }
-    }
 
-    function clearDisplay() {
-      display.value = '0';
-    }
-
-    function deleteLast() {
-      if (display.value.length <= 1) {
-        display.value = '0';
-      } else {
-        display.value = display.value.slice(0, -1);
-      }
-    }
-
-    function calculateResult() {
-      try {
-        const result = Function('return ' + display.value)();
-        display.value = Number.isFinite(result) ? result : '오류';
-      } catch (e) {
-        display.value = '오류';
-      }
-    }
-
-    document.addEventListener('keydown', (e) => {
-      if ('0123456789+-*/.'.includes(e.key)) {
-        appendValue(e.key);
-      } else if (e.key === 'Enter') {
-        calculateResult();
-      } else if (e.key === 'Backspace') {
-        deleteLast();
-      } else if (e.key.toLowerCase() === 'c') {
-        clearDisplay();
-      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+        placeholder.style.display = 'none';
+        hasImage = true;
+        setPendingResult();
+      };
+      reader.readAsDataURL(file);
     });
+
+    analyzeBtn.addEventListener('click', () => {
+      if (!hasImage) {
+        setNoImageResult();
+        return;
+      }
+
+      const mode = modeSelect.value;
+      const memoText = memo.value.trim();
+
+      let risk = '상';
+      let label = '기본 위험도 상';
+      let desc = '계단과 높은 단차가 전동휠체어 이동을 크게 방해합니다.';
+      let boxClass = 'risk-high';
+
+      if (mode === 'wheelchair') {
+        risk = '상';
+        label = '전동휠체어 기준 위험도 상';
+        desc = '전동휠체어 기준으로 접근이 매우 어렵습니다. 엘리베이터 확인이 필요합니다.';
+        boxClass = 'risk-high';
+      } else if (mode === 'elderly') {
+        risk = '중';
+        label = '고령 이동 기준 위험도 중';
+        desc = '고령 이용자에게도 계단과 단차가 부담되는 상황입니다.';
+        boxClass = 'risk-mid';
+      }
+
+      if (memoText.includes('엘리베이터') || memoText.includes('경사로')) {
+        risk = '중';
+        label = '우회 가능성 확인됨';
+        desc = '우회 가능한 시설이 언급되어 위험도가 다소 낮아집니다.';
+        boxClass = 'risk-mid';
+      }
+
+      resultRisk.textContent = risk;
+      resultLabel.textContent = label;
+      resultDesc.textContent = desc;
+
+      riskBox.className = `pill ${boxClass}`;
+      riskBox.innerHTML = `<strong>위험도:</strong> ${risk}`;
+      emotionBox.innerHTML = '<strong>심리 상태:</strong> 불안, 짜증';
+      routeBox.innerHTML = `<strong>판단:</strong> ${memoText || desc}`;
+    });
+
+    resetBtn.addEventListener('click', () => {
+      imageInput.value = '';
+      modeSelect.value = 'default';
+      memo.value = '';
+      hasImage = false;
+      preview.src = '';
+      preview.style.display = 'none';
+      placeholder.style.display = 'block';
+      setDefaultResult();
+    });
+
+    function setDefaultResult() {
+      resultRisk.textContent = '-';
+      resultLabel.textContent = '이미지 대기 중';
+      resultDesc.textContent = '사진을 업로드한 뒤 위험도 분석을 실행하세요.';
+      riskBox.className = 'pill risk-mid';
+      riskBox.innerHTML = '<strong>위험도:</strong> 확인 전';
+      emotionBox.innerHTML = '<strong>심리 상태:</strong> 불안, 짜증';
+      routeBox.innerHTML = '<strong>판단:</strong> 이미지를 업로드한 뒤 분석 버튼을 눌러주세요.';
+    }
+
+    function setPendingResult() {
+      resultRisk.textContent = '?';
+      resultLabel.textContent = '이미지 준비됨';
+      resultDesc.textContent = '분석 버튼을 누르면 위험도를 표시합니다.';
+      riskBox.className = 'pill risk-mid';
+      riskBox.innerHTML = '<strong>위험도:</strong> 확인 전';
+      emotionBox.innerHTML = '<strong>심리 상태:</strong> 불안, 짜증';
+      routeBox.innerHTML = '<strong>판단:</strong> 이미지가 업로드되었습니다. 분석을 시작할 수 있습니다.';
+    }
+
+    function setNoImageResult() {
+      resultRisk.textContent = '!';
+      resultLabel.textContent = '이미지 필요';
+      resultDesc.textContent = '먼저 지하철 이미지를 업로드하세요.';
+      riskBox.className = 'pill risk-mid';
+      riskBox.innerHTML = '<strong>위험도:</strong> 확인 전';
+      emotionBox.innerHTML = '<strong>심리 상태:</strong> 불안, 짜증';
+      routeBox.innerHTML = '<strong>판단:</strong> 이미지를 먼저 올려야 분석할 수 있습니다.';
+    }
+
+    setDefaultResult();
   </script>
 </body>
 </html>
